@@ -2704,3 +2704,469 @@ body.mode-incognito .home-ai-btn {
   background: #ffffff !important;
 }
 
+/* --------------------------------------------------
+   Vie (.vie) Component & Rendered Body Styles
+--------------------------------------------------- */
+.vie-rendered-body {
+  line-height: 1.65;
+  color: #e2e8f0;
+  font-family: var(--font-ui);
+}
+
+.vie-doc-title {
+  font-size: 2rem;
+  font-weight: 800;
+  margin-bottom: 1.25rem;
+  color: var(--accent) !important;
+  -webkit-text-fill-color: var(--accent) !important;
+  border-bottom: 2px solid var(--border-color);
+  padding-bottom: 0.5rem;
+}
+
+.vie-heading {
+  margin-top: 1.5rem;
+  margin-bottom: 0.6rem;
+  font-weight: 700;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+.vie-anchor-link {
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.85em;
+  opacity: 0.4;
+  transition: opacity 0.2s;
+}
+
+.vie-heading:hover .vie-anchor-link {
+  opacity: 1;
+  color: var(--accent);
+}
+
+.vie-h1 { font-size: 1.85rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.3rem; }
+.vie-h2 { font-size: 1.5rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.2rem; }
+.vie-h3 { font-size: 1.25rem; }
+.vie-h4 { font-size: 1.1rem; }
+.vie-h5 { font-size: 1rem; }
+.vie-h6 { font-size: 0.9rem; color: #94a3b8; }
+
+.vie-paragraph {
+  margin-bottom: 1rem;
+  line-height: 1.7;
+  color: #e2e8f0 !important;
+  -webkit-text-fill-color: #e2e8f0 !important;
+}
+
+/* Dividers */
+.vie-hr {
+  border: none;
+  height: 2px;
+  background-color: var(--border-color);
+  margin: 1.5rem 0;
+}
+.vie-hr-full { width: 100%; }
+.vie-hr-50ch {
+  width: 50ch;
+  margin: 1.5rem auto;
+  border-top: 2px dashed var(--accent);
+  background: none;
+}
+.vie-hr-standard { opacity: 0.6; }
+
+/* Inline Styles */
+.vie-underline {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 3px;
+}
+.vie-strike {
+  color: #94a3b8;
+  text-decoration: line-through;
+}
+.vie-mark {
+  background-color: #fef08a;
+  color: #713f12 !important;
+  -webkit-text-fill-color: #713f12 !important;
+  padding: 0.1rem 0.3rem;
+  border-radius: 3px;
+}
+.vie-kbd {
+  font-family: var(--font-mono);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-bottom-width: 3px;
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+  font-size: 0.8em;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+.vie-inline-code {
+  font-family: var(--font-mono);
+  background-color: var(--code-bg);
+  border: 1px solid var(--border-subtle);
+  padding: 0.15rem 0.4rem;
+  border-radius: 4px;
+  font-size: 0.9em;
+  color: var(--accent) !important;
+  -webkit-text-fill-color: var(--accent) !important;
+}
+.vie-spoiler {
+  background-color: #64748b;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  padding: 0.1rem 0.4rem;
+  border-radius: 4px;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.25s ease;
+  filter: blur(4px);
+}
+.vie-spoiler:hover, .vie-spoiler.revealed {
+  background-color: var(--bg-surface-hover);
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  filter: blur(0);
+}
+.vie-badge {
+  display: inline-block;
+  background-color: var(--accent);
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  vertical-align: middle;
+}
+.vie-link {
+  color: var(--accent) !important;
+  -webkit-text-fill-color: var(--accent) !important;
+  text-decoration: none;
+  font-weight: 500;
+}
+.vie-link:hover { text-decoration: underline; }
+.vie-cite { font-style: italic; color: #a78bfa; }
+.vie-q { font-style: italic; }
+.vie-q::before { content: "“"; }
+.vie-q::after { content: "”"; }
+
+/* Blockquotes */
+.vie-quote {
+  border-left: 4px solid var(--accent);
+  padding: 0.6rem 1rem;
+  margin: 1rem 0;
+  background-color: var(--bg-surface);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-style: italic;
+  color: #cbd5e1 !important;
+  -webkit-text-fill-color: #cbd5e1 !important;
+}
+.vie-layered-quotes { margin: 1rem 0; }
+.vie-layer-quote {
+  border-left: 3px solid var(--accent-hover);
+  padding: 0.4rem 0.8rem;
+  margin-bottom: 0.4rem;
+  background-color: var(--bg-surface);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  color: #cbd5e1 !important;
+  -webkit-text-fill-color: #cbd5e1 !important;
+}
+.vie-layer-mark {
+  color: var(--accent-hover);
+  font-weight: bold;
+  font-size: 0.85em;
+}
+
+/* Callouts */
+.vie-callout {
+  border-left: 4px solid;
+  padding: 0.85rem 1.15rem;
+  margin: 1.15rem 0;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface);
+  box-shadow: var(--shadow-sm);
+}
+.vie-callout-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.vie-callout-note { border-color: var(--accent); }
+.vie-callout-tip { border-color: #10b981; }
+.vie-callout-warning { border-color: #f59e0b; }
+.vie-callout-caution, .vie-callout-danger { border-color: #ef4444; }
+.vie-callout-success { border-color: #10b981; }
+
+/* Code Blocks */
+.vie-code-container {
+  margin: 1.15rem 0;
+  background-color: var(--code-bg);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.vie-code-container.with-header .vie-code-header-bar {
+  background-color: var(--bg-surface);
+  padding: 0.4rem 0.8rem;
+  font-size: 0.8rem;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #e2e8f0;
+}
+.vie-code-lang {
+  float: right;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.7rem;
+  font-family: var(--font-mono);
+  color: #94a3b8;
+  text-transform: uppercase;
+}
+.vie-pre {
+  padding: 0.9rem 1.1rem;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: #e2e8f0;
+}
+.vie-pre-lines {
+  padding: 0.75rem 0;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+}
+.vie-code-line {
+  display: flex;
+  padding: 0.1rem 1rem;
+}
+.vie-code-line.active-line {
+  background-color: rgba(56, 189, 248, 0.15);
+  border-left: 3px solid var(--accent);
+}
+.vie-line-no {
+  width: 35px;
+  color: #64748b;
+  user-select: none;
+  text-align: right;
+  margin-right: 1.25rem;
+}
+
+/* Lists & Tasks */
+.vie-ul, .vie-ol {
+  margin: 0.75rem 0 0.75rem 1.5rem;
+  color: #e2e8f0;
+}
+.vie-ul li, .vie-ol li {
+  margin-bottom: 0.3rem;
+}
+.vie-mll-container {
+  margin: 1rem 0;
+  background-color: var(--bg-surface);
+  padding: 0.85rem 1.1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+}
+.vie-mll-root { list-style: none; }
+.vie-mll-parent { margin-bottom: 0.5rem; }
+.vie-mll-children { list-style: none; margin-left: 1.5rem; margin-top: 0.25rem; }
+
+.vie-task-list { list-style: none; margin: 1rem 0; }
+.vie-task-item { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem; }
+
+.vie-status-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+.badge-red { background-color: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid #ef4444; }
+.badge-orange { background-color: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid #f59e0b; }
+.badge-grey { background-color: rgba(148, 163, 184, 0.2); color: #94a3b8; border: 1px solid #64748b; }
+.badge-blue { background-color: rgba(6, 182, 212, 0.2); color: #22d3ee; border: 1px solid #06b6d4; }
+.badge-yellow { background-color: rgba(234, 179, 8, 0.2); color: #fde047; border: 1px solid #eab308; }
+.badge-purple { background-color: rgba(168, 85, 247, 0.2); color: #c084fc; border: 1px solid #a855f7; }
+.badge-green { background-color: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid #10b981; }
+.badge-cyan { background-color: rgba(14, 165, 233, 0.2); color: #38bdf8; border: 1px solid #0ea5e9; }
+
+.vie-block-slider {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background-color: var(--bg-surface);
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+}
+.vie-unicode-blocks {
+  font-family: var(--font-mono);
+  color: var(--accent);
+  letter-spacing: 1px;
+}
+.vie-range-input { width: 80px; cursor: pointer; }
+
+/* Tables */
+.vie-table-wrapper { margin: 1.25rem 0; overflow-x: auto; }
+.vie-table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: var(--bg-surface);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--table-border);
+}
+.vie-table-caption {
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+  text-align: left;
+  color: var(--accent) !important;
+}
+.vie-thead th {
+  background-color: var(--bg-header);
+  padding: 0.65rem 0.9rem;
+  font-weight: 700;
+  border-bottom: 2px solid var(--border-color);
+  color: #ffffff !important;
+}
+.vie-tbody td {
+  padding: 0.55rem 0.9rem;
+  border-bottom: 1px solid var(--border-subtle);
+  color: #e2e8f0 !important;
+}
+.vie-tfoot td {
+  background-color: var(--bg-header);
+  font-weight: bold;
+  padding: 0.65rem 0.9rem;
+}
+
+/* Cards & Containers */
+.vie-card {
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-surface);
+  border-radius: var(--radius-md);
+  margin: 1.15rem 0;
+  overflow: hidden;
+}
+.vie-card-header {
+  background-color: var(--bg-header);
+  padding: 0.5rem 0.9rem;
+  font-weight: 700;
+  border-bottom: 1px solid var(--border-color);
+  color: #ffffff !important;
+}
+.vie-card-body { padding: 0.9rem; }
+
+.vie-details {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  margin: 1rem 0;
+  overflow: hidden;
+}
+.vie-summary {
+  padding: 0.65rem 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  background-color: var(--bg-header);
+  user-select: none;
+  color: #ffffff !important;
+}
+.vie-details-body { padding: 0.85rem; }
+
+/* Form Controls */
+.vie-form-control { margin: 0.65rem 0; }
+.vie-input, .vie-textarea, .vie-select {
+  width: 100%;
+  max-width: 380px;
+  padding: 0.45rem 0.7rem;
+  background-color: var(--bg-editor);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  color: #ffffff;
+  font-size: 0.9rem;
+}
+.vie-btn {
+  display: inline-block;
+  padding: 0.45rem 0.9rem;
+  background-color: var(--accent);
+  color: #ffffff !important;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.2s;
+}
+.vie-btn:hover { background-color: var(--accent-hover); }
+
+.vie-figure { margin: 1.25rem 0; }
+.vie-img { max-width: 100%; border-radius: var(--radius-md); }
+.vie-figcaption { font-size: 0.85rem; color: #94a3b8; margin-top: 0.35rem; font-style: italic; }
+
+/* Table of Contents */
+.vie-toc-box {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1.25rem;
+  margin: 1.25rem 0;
+}
+.vie-toc-title {
+  font-weight: 700;
+  margin-bottom: 0.6rem;
+  color: var(--accent) !important;
+}
+.vie-toc-list { list-style: none; }
+.vie-toc-list li { margin-bottom: 0.3rem; }
+.vie-toc-list li a { color: #e2e8f0; text-decoration: none; }
+.vie-toc-list li a:hover { color: var(--accent); text-decoration: underline; }
+.toc-level-1 { margin-left: 0; font-weight: bold; }
+.toc-level-2 { margin-left: 1rem; }
+.toc-level-3 { margin-left: 2rem; }
+.toc-level-4 { margin-left: 3rem; }
+
+/* Footnotes & Footer */
+.vie-footnotes-section {
+  margin-top: 2.5rem;
+  font-size: 0.85rem;
+  color: #94a3b8;
+}
+.vie-fn-title { font-weight: 700; margin-bottom: 0.4rem; color: #ffffff; }
+.vie-fn-list { margin-left: 1.5rem; }
+.vie-doc-footer {
+  margin-top: 2.5rem;
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--border-color);
+  font-size: 0.85rem;
+  color: #94a3b8;
+  text-align: center;
+}
+
+/* Dedicated Vie Formatting Toolbar */
+.vie-toolbar {
+  height: var(--fmt-bar-height);
+  background-color: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  flex-shrink: 0;
+  z-index: 90;
+  overflow-x: auto;
+  gap: 8px;
+}
+
+

@@ -76,6 +76,7 @@ class CrossNotepadApp {
       welcomeBtnNewTxt: document.getElementById('welcome-btn-new-txt'),
       welcomeBtnNewMd: document.getElementById('welcome-btn-new-md'),
       welcomeBtnNewRtf: document.getElementById('welcome-btn-new-rtf'),
+      welcomeBtnNewVie: document.getElementById('welcome-btn-new-vie'),
       welcomeBtnOpen: document.getElementById('welcome-btn-open'),
       welcomeBtnUnicodeCard: document.getElementById('welcome-btn-unicode-card'),
       welcomeBtnAI: document.getElementById('welcome-btn-ai'),
@@ -140,6 +141,8 @@ class CrossNotepadApp {
       rtfToolbar: document.getElementById('rtf-toolbar'),
       rtfFontFamily: document.getElementById('rtf-font-family'),
       rtfFontSize: document.getElementById('rtf-font-size'),
+      vieToolbar: document.getElementById('vie-toolbar'),
+      vieHeadingSelect: document.getElementById('vie-heading-select'),
       
       // Find & Replace
       findReplaceBar: document.getElementById('find-replace-bar'),
@@ -736,6 +739,9 @@ class CrossNotepadApp {
     if (this.dom.welcomeBtnNewRtf) {
       this.dom.welcomeBtnNewRtf.addEventListener('click', () => this.createTab({ format: 'rtf' }));
     }
+    if (this.dom.welcomeBtnNewVie) {
+      this.dom.welcomeBtnNewVie.addEventListener('click', () => this.createTab({ format: 'vie' }));
+    }
     this.dom.welcomeBtnOpen.addEventListener('click', () => this.openFile());
     this.dom.welcomeBtnAI.addEventListener('click', () => {
       this.createTab({ format: 'md' });
@@ -760,6 +766,7 @@ class CrossNotepadApp {
     this.dom.resizerDivider.classList.add('hidden');
     if (this.dom.fmtToolbar) this.dom.fmtToolbar.style.display = 'none';
     if (this.dom.rtfToolbar) this.dom.rtfToolbar.style.display = 'none';
+    if (this.dom.vieToolbar) this.dom.vieToolbar.style.display = 'none';
 
     this.dom.filePathDisplay.textContent = 'Welcome';
     this.dom.fileFormatLabel.textContent = 'HOME';
@@ -985,7 +992,7 @@ class CrossNotepadApp {
     }
 
     const format = options.format || 'txt';
-    const ext = format === 'rtf' ? '.rtf' : (format === 'md' ? '.md' : (format === 'fl' ? '.fl' : '.txt'));
+    const ext = format === 'rtf' ? '.rtf' : (format === 'md' ? '.md' : (format === 'fl' ? '.fl' : (format === 'vie' ? '.vie' : '.txt')));
     const id = options.id || ('tab-' + Date.now() + '-' + Math.floor(Math.random() * 1000));
     const title = options.title || `Untitled-${this.tabCounter++}${ext}`;
 
@@ -995,7 +1002,7 @@ class CrossNotepadApp {
       isWelcome: false,
       filePath: options.filePath || null,
       content: options.content !== undefined ? options.content : '',
-      format: options.format || (title.endsWith('.rtf') ? 'rtf' : (title.endsWith('.md') ? 'md' : (title.endsWith('.fl') ? 'fl' : 'txt'))),
+      format: options.format || (title.endsWith('.rtf') ? 'rtf' : (title.endsWith('.md') ? 'md' : (title.endsWith('.fl') ? 'fl' : (title.endsWith('.vie') ? 'vie' : 'txt')))),
       isDirty: !!options.isDirty,
       cursorPos: options.cursorPos || 0,
       scrollTop: options.scrollTop || 0
@@ -1011,6 +1018,9 @@ class CrossNotepadApp {
   getTabIconSvg(tab) {
     if (tab.isWelcome) {
       return `<svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none" class="tab-type-icon"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>`;
+    }
+    if (tab.format === 'vie' || tab.title.endsWith('.vie')) {
+      return `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#c084fc" stroke-width="2" class="tab-type-icon"><polygon points="6 2 18 2 18 6 6 6"/><path d="m3 7 9 15 9-15"/></svg>`;
     }
     if (tab.format === 'fl' || tab.title.endsWith('.fl')) {
       return `<svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none" class="tab-type-icon"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>`;
@@ -1142,7 +1152,7 @@ class CrossNotepadApp {
     this.dom.saveStatusDisplay.textContent = statusText;
   }
 
-  // Markdown & RTF Preview
+  // Markdown, RTF & Vie Preview
   updateMarkdownPreview() {
     const activeTab = this.getActiveTab();
     if (!activeTab || activeTab.isWelcome) return;
@@ -1154,6 +1164,14 @@ class CrossNotepadApp {
     const text = this.dom.textarea.value;
     if (activeTab.format === 'rtf' || RTFManager.isRTF(text)) {
       this.dom.previewContent.innerHTML = `<div class="rtf-rendered-body" style="line-height:1.6;font-family:var(--font-sans);">${RTFManager.rtfToHtml(text)}</div>`;
+    } else if (activeTab.format === 'vie' || (typeof text === 'string' && (text.includes('#callout') || text.includes('#card') || text.startsWith('(*)')))) {
+      if (typeof window.VieParser === 'function') {
+        const parser = new window.VieParser();
+        const parsed = parser.parse(text);
+        this.dom.previewContent.innerHTML = `<div class="vie-rendered-body">${parsed.html}</div>`;
+      } else {
+        this.dom.previewContent.innerHTML = `<div class="vie-rendered-body">${text}</div>`;
+      }
     } else {
       const rendered = MarkdownManager.render(text);
       this.dom.previewContent.innerHTML = rendered;
@@ -1239,6 +1257,8 @@ class CrossNotepadApp {
       format = 'rtf';
     } else if (ext === 'md' || ext === 'markdown') {
       format = 'md';
+    } else if (ext === 'vie') {
+      format = 'vie';
     } else if (ext === 'fl') {
       format = 'fl';
     }
@@ -1295,7 +1315,7 @@ class CrossNotepadApp {
 
             activeTab.filePath = resultPath;
             activeTab.title = fileName;
-            activeTab.format = fileName.toLowerCase().endsWith('.rtf') ? 'rtf' : (fileName.toLowerCase().endsWith('.md') ? 'md' : 'txt');
+            activeTab.format = fileName.toLowerCase().endsWith('.rtf') ? 'rtf' : (fileName.toLowerCase().endsWith('.md') ? 'md' : (fileName.toLowerCase().endsWith('.vie') ? 'vie' : (fileName.toLowerCase().endsWith('.fl') ? 'fl' : 'txt')));
             activeTab.isDirty = false;
             this.updateTabElement(activeTab);
             this.dom.filePathDisplay.textContent = activeTab.filePath;
@@ -1321,12 +1341,12 @@ class CrossNotepadApp {
     } else {
       if ('showSaveFilePicker' in window && (!activeTab.fileHandle || isSaveAs)) {
         try {
-          const ext = activeTab.format === 'rtf' ? '.rtf' : (activeTab.format === 'md' ? '.md' : '.txt');
-          const mime = activeTab.format === 'rtf' ? 'application/rtf' : (activeTab.format === 'md' ? 'text/markdown' : 'text/plain');
+          const ext = activeTab.format === 'rtf' ? '.rtf' : (activeTab.format === 'md' ? '.md' : (activeTab.format === 'vie' ? '.vie' : '.txt'));
+          const mime = activeTab.format === 'rtf' ? 'application/rtf' : (activeTab.format === 'md' ? 'text/markdown' : (activeTab.format === 'vie' ? 'text/x-vie' : 'text/plain'));
           const fileHandle = await window.showSaveFilePicker({
             suggestedName: activeTab.title.includes('.') ? activeTab.title : `${activeTab.title}${ext}`,
             types: [{
-              description: activeTab.format === 'rtf' ? 'Rich Text Document' : (activeTab.format === 'md' ? 'Markdown Document' : 'Text Document'),
+              description: activeTab.format === 'rtf' ? 'Rich Text Document' : (activeTab.format === 'md' ? 'Markdown Document' : (activeTab.format === 'vie' ? 'Vie Markup Document' : 'Text Document')),
               accept: { [mime]: [ext] }
             }]
           });
@@ -1336,7 +1356,7 @@ class CrossNotepadApp {
 
           activeTab.fileHandle = fileHandle;
           activeTab.title = fileHandle.name;
-          activeTab.format = fileHandle.name.toLowerCase().endsWith('.rtf') ? 'rtf' : (fileHandle.name.toLowerCase().endsWith('.md') ? 'md' : 'txt');
+          activeTab.format = fileHandle.name.toLowerCase().endsWith('.rtf') ? 'rtf' : (fileHandle.name.toLowerCase().endsWith('.md') ? 'md' : (fileHandle.name.toLowerCase().endsWith('.vie') ? 'vie' : 'txt'));
           activeTab.isDirty = false;
           this.updateTabElement(activeTab);
           this.dom.filePathDisplay.textContent = activeTab.title;
@@ -1357,8 +1377,8 @@ class CrossNotepadApp {
           alert('Error saving: ' + err.message);
         }
       } else {
-        const ext = activeTab.format === 'rtf' ? '.rtf' : (activeTab.format === 'md' ? '.md' : '.txt');
-        const mime = activeTab.format === 'rtf' ? 'application/rtf' : (activeTab.format === 'md' ? 'text/markdown' : 'text/plain');
+        const ext = activeTab.format === 'rtf' ? '.rtf' : (activeTab.format === 'md' ? '.md' : (activeTab.format === 'vie' ? '.vie' : '.txt'));
+        const mime = activeTab.format === 'rtf' ? 'application/rtf' : (activeTab.format === 'md' ? 'text/markdown' : (activeTab.format === 'vie' ? 'text/x-vie' : 'text/plain'));
         const blob = new Blob([filePayload], { type: mime });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
@@ -1379,13 +1399,15 @@ class CrossNotepadApp {
     if (activeTab.format === 'txt') {
       activeTab.format = 'md';
     } else if (activeTab.format === 'md') {
+      activeTab.format = 'vie';
+    } else if (activeTab.format === 'vie') {
       activeTab.format = 'rtf';
     } else {
       activeTab.format = 'txt';
     }
 
     if (!activeTab.filePath) {
-      const baseName = activeTab.title.replace(/\.(txt|md|rtf)$/i, '');
+      const baseName = activeTab.title.replace(/\.(txt|md|rtf|fl|vie)$/i, '');
       activeTab.title = `${baseName}.${activeTab.format}`;
       this.updateTabElement(activeTab);
     }
@@ -1397,6 +1419,7 @@ class CrossNotepadApp {
   updateFormatBadgeUI(format) {
     if (this.isWelcomeActive) {
       if (this.dom.rtfToolbar) this.dom.rtfToolbar.style.display = 'none';
+      if (this.dom.vieToolbar) this.dom.vieToolbar.style.display = 'none';
       if (this.dom.fmtToolbar) this.dom.fmtToolbar.style.display = 'none';
       return;
     }
@@ -1405,31 +1428,42 @@ class CrossNotepadApp {
     const activeTab = this.getActiveTab() || { format: fmt, title: `doc.${fmt}` };
     const iconSvg = this.getTabIconSvg(activeTab);
 
-    if (fmt === 'rtf') {
+    if (fmt === 'vie') {
+      this.dom.fileFormatLabel.textContent = 'VIE MARKUP (.vie)';
+      this.dom.formatBadge.innerHTML = `${iconSvg}<span>VIE</span>`;
+      if (this.dom.vieToolbar) this.dom.vieToolbar.style.display = 'flex';
+      if (this.dom.rtfToolbar) this.dom.rtfToolbar.style.display = 'none';
+      if (this.dom.fmtToolbar) this.dom.fmtToolbar.style.display = 'none';
+    } else if (fmt === 'rtf') {
       this.dom.fileFormatLabel.textContent = 'RICH TEXT (.rtf)';
       this.dom.formatBadge.innerHTML = `${iconSvg}<span>RTF</span>`;
       if (this.dom.rtfToolbar) this.dom.rtfToolbar.style.display = 'flex';
+      if (this.dom.vieToolbar) this.dom.vieToolbar.style.display = 'none';
       if (this.dom.fmtToolbar) this.dom.fmtToolbar.style.display = 'none';
     } else if (fmt === 'md' || fmt === 'markdown') {
       this.dom.fileFormatLabel.textContent = 'MARKDOWN (.md)';
       this.dom.formatBadge.innerHTML = `${iconSvg}<span>MD</span>`;
       if (this.dom.rtfToolbar) this.dom.rtfToolbar.style.display = 'none';
+      if (this.dom.vieToolbar) this.dom.vieToolbar.style.display = 'none';
       if (this.dom.fmtToolbar) this.dom.fmtToolbar.style.display = 'flex';
     } else if (fmt === 'fl') {
       this.dom.fileFormatLabel.textContent = 'FREE LANGUAGE (.fl)';
       this.dom.formatBadge.innerHTML = `${iconSvg}<span>FL</span>`;
       if (this.dom.rtfToolbar) this.dom.rtfToolbar.style.display = 'none';
+      if (this.dom.vieToolbar) this.dom.vieToolbar.style.display = 'none';
       if (this.dom.fmtToolbar) this.dom.fmtToolbar.style.display = 'flex';
     } else if (fmt === 'txt') {
       this.dom.fileFormatLabel.textContent = 'PLAIN TEXT (.txt)';
       this.dom.formatBadge.innerHTML = `${iconSvg}<span>TXT</span>`;
       if (this.dom.rtfToolbar) this.dom.rtfToolbar.style.display = 'none';
+      if (this.dom.vieToolbar) this.dom.vieToolbar.style.display = 'none';
       if (this.dom.fmtToolbar) this.dom.fmtToolbar.style.display = 'flex';
     } else {
       const upper = fmt.toUpperCase();
       this.dom.fileFormatLabel.textContent = `${upper} DOCUMENT (.${fmt})`;
       this.dom.formatBadge.innerHTML = `${iconSvg}<span>${upper.slice(0, 4)}</span>`;
       if (this.dom.rtfToolbar) this.dom.rtfToolbar.style.display = 'none';
+      if (this.dom.vieToolbar) this.dom.vieToolbar.style.display = 'none';
       if (this.dom.fmtToolbar) this.dom.fmtToolbar.style.display = 'flex';
     }
   }
@@ -1850,6 +1884,26 @@ class CrossNotepadApp {
         this.dom.rtfFontSize.addEventListener('change', (e) => {
           this.editor.formatRTF('font-size', { size: e.target.value });
           this.updateMarkdownPreview();
+        });
+      }
+    }
+
+    if (this.dom.vieToolbar) {
+      this.dom.vieToolbar.querySelectorAll('[data-vie-action]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const action = btn.getAttribute('data-vie-action');
+          this.editor.formatVIE(action);
+          this.updateMarkdownPreview();
+        });
+      });
+
+      if (this.dom.vieHeadingSelect) {
+        this.dom.vieHeadingSelect.addEventListener('change', (e) => {
+          if (e.target.value) {
+            this.editor.formatVIE('heading', { prefix: e.target.value });
+            this.updateMarkdownPreview();
+            e.target.value = '';
+          }
         });
       }
     }

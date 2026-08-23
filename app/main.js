@@ -406,7 +406,8 @@ ipcMain.handle('file:open-dialog', async (event, options) => {
     title: 'Open File',
     properties: ['openFile'],
     filters: [
-      { name: 'All Text & Code Files (*.txt, *.md, *.fl, *.log, *.json, *.yaml, *.rtf)', extensions: ['txt', 'md', 'markdown', 'fl', 'log', 'ini', 'cfg', 'conf', 'json', 'yaml', 'yml', 'xml', 'csv', 'tsv', 'rtf', 'bat', 'sh', 'py', 'js', 'html', 'css'] },
+      { name: 'All Text & Code Files (*.txt, *.md, *.vie, *.fl, *.log, *.json, *.yaml, *.rtf)', extensions: ['txt', 'md', 'markdown', 'vie', 'fl', 'log', 'ini', 'cfg', 'conf', 'json', 'yaml', 'yml', 'xml', 'csv', 'tsv', 'rtf', 'bat', 'sh', 'py', 'js', 'html', 'css'] },
+      { name: 'Vie Markup Files (*.vie)', extensions: ['vie'] },
       { name: 'FL Files (*.fl)', extensions: ['fl'] },
       { name: 'Text Files (*.txt)', extensions: ['txt'] },
       { name: 'Markdown Files (*.md)', extensions: ['md', 'markdown'] },
@@ -438,15 +439,26 @@ ipcMain.handle('file:save-dialog', async (event, { defaultName, defaultPath, ext
   
   let filters = [
     { name: 'All Files (*.*)', extensions: ['*'] },
+    { name: 'Vie Markup Files (*.vie)', extensions: ['vie'] },
     { name: 'FL Files (*.fl)', extensions: ['fl'] },
     { name: 'Text Files (*.txt)', extensions: ['txt'] },
     { name: 'Markdown Files (*.md)', extensions: ['md'] },
     { name: 'Rich Text Format (*.rtf)', extensions: ['rtf'] }
   ];
 
-  if (ext === 'fl') {
+  if (ext === 'vie') {
+    filters = [
+      { name: 'Vie Markup Files (*.vie)', extensions: ['vie'] },
+      { name: 'Markdown Files (*.md)', extensions: ['md'] },
+      { name: 'Text Files (*.txt)', extensions: ['txt'] },
+      { name: 'FL Files (*.fl)', extensions: ['fl'] },
+      { name: 'Rich Text Format (*.rtf)', extensions: ['rtf'] },
+      { name: 'All Files (*.*)', extensions: ['*'] }
+    ];
+  } else if (ext === 'fl') {
     filters = [
       { name: 'FL Files (*.fl)', extensions: ['fl'] },
+      { name: 'Vie Markup Files (*.vie)', extensions: ['vie'] },
       { name: 'Text Files (*.txt)', extensions: ['txt'] },
       { name: 'Markdown Files (*.md)', extensions: ['md'] },
       { name: 'Rich Text Format (*.rtf)', extensions: ['rtf'] },
@@ -455,6 +467,7 @@ ipcMain.handle('file:save-dialog', async (event, { defaultName, defaultPath, ext
   } else if (ext === 'rtf') {
     filters = [
       { name: 'Rich Text Format (*.rtf)', extensions: ['rtf'] },
+      { name: 'Vie Markup Files (*.vie)', extensions: ['vie'] },
       { name: 'Text Files (*.txt)', extensions: ['txt'] },
       { name: 'Markdown Files (*.md)', extensions: ['md'] },
       { name: 'FL Files (*.fl)', extensions: ['fl'] },
@@ -463,6 +476,7 @@ ipcMain.handle('file:save-dialog', async (event, { defaultName, defaultPath, ext
   } else if (ext === 'md') {
     filters = [
       { name: 'Markdown Files (*.md)', extensions: ['md'] },
+      { name: 'Vie Markup Files (*.vie)', extensions: ['vie'] },
       { name: 'Text Files (*.txt)', extensions: ['txt'] },
       { name: 'FL Files (*.fl)', extensions: ['fl'] },
       { name: 'Rich Text Format (*.rtf)', extensions: ['rtf'] },

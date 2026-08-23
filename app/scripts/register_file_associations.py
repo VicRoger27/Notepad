@@ -12,8 +12,8 @@ import winreg
 import ctypes
 
 SUPPORTED_EXTENSIONS = [
-    # Plain text, Markdown & Free Language (.fl)
-    ".fl", ".txt", ".text", ".md", ".markdown", ".mdown", ".mkd", ".rst", ".asciidoc", ".nfo", ".diz", ".tex",
+    # Plain text, Markdown, Vie Markup (.vie) & Free Language (.fl)
+    ".vie", ".fl", ".txt", ".text", ".md", ".markdown", ".mdown", ".mkd", ".rst", ".asciidoc", ".nfo", ".diz", ".tex",
     # System, Config & Logs
     ".log", ".ini", ".cfg", ".conf", ".config", ".inf", ".env", ".toml", ".properties", ".reg",
     # Structured Data & Markup

@@ -1,11 +1,12 @@
 # Cross Notepad 📝✨
 
-A fast, modern, distraction-free Notepad for **Windows** and **Linux** with native support for **Plain Text (`.txt`)**, **Markdown (`.md`)**, **Rich Text (`.rtf`)**, **Flashcard Notes (`.fl`)**, and offline local **Gemma-4 AI (`gemma4-e2b-it`)**.
+A fast, modern, distraction-free Notepad for **Windows** and **Linux** with native support for **Plain Text (`.txt`)**, **Markdown (`.md`)**, **Vie Markup (`.vie`)**, **Rich Text (`.rtf`)**, **Flashcard Notes (`.fl`)**, and offline local **Gemma-4 AI (`gemma4-e2b-it`)**.
 
 ---
 
 ## 🚀 Key Features
 
+- 📑 **Native Vie Markup Support (`.vie`)**: Full parser and live preview engine with interactive components (callouts, cards, accordions, inputs, tables, task lists, sliders, spoilers, and footnotes) with strict HTML escaping and attribute sanitization.
 - 🌈 **Dynamic Rainbow Blinking Cursor**: Interactive color-wheel caret that shifts hue by 10° per blink cycle, with full manual slider controls and toggle.
 - 🎨 **Custom Accent Color**: Choose from 8 vibrant preset palettes (Sky Blue, Electric Blue, Emerald Mint, Cyber Purple, Neon Pink, Sunset Orange, Solar Yellow, Cyan Arctic) or pick any custom hex tint.
 - ⚙️ **Preferences & Settings Bar (`Ctrl+,`)**: Configure typography scale, caret animation speed, themes, and line numbers with live interactive previews.

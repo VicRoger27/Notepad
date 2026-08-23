@@ -1,0 +1,129 @@
+---
+title: Master Showcase of Vie (.vie)
+author: Kostis
+date: 2026-08-22
+version: 1.0.0
+---
+
+(*) Master Showcase of Vie (.vie)
+
+* Introduction
+Vie (.vie) is a next-generation markup language designed for maximum clarity, safety, and expressive components.
+Unlike standard Markdown, Vie strictly neutralizes all raw HTML tags:
+<script>alert("Untrusted script")</script>
+<div style="color: red;">Raw HTML does not execute</div>
+
+#TOC#
+
+--
+
+** Inline Typography & Rich Formatting
+= **Bold text** and *Italic text* and ***Bold + Italic combined***
+= _Underlined text with clean styling_ and ~Strikethrough text~
+= ==Highlighted text== and #small# Fine legal print #
+= Inline code: `const x = 42;` or ```let y = 100;```
+= Keycaps: #kbd# Ctrl # + #kbd# Shift # + #kbd# P # or [[Alt]] + [[Tab]]
+= Subscript: H;;2;;O and Superscript: E = mc::2::
+= Quotations: "'Simplicity is prerequisite for reliability.'" and Citation: --Edsger Dijkstra--
+= Text Color: #col=#38bdf8# Bright Cyan # and Background: #background_col=#334155# Dark Slate #
+= Natural Font Size: #fontsize=22# Big 22px Header Text #
+= Interactive Spoilers (click to reveal): #class=spoiler# Top secret server password is 8842-Alpha #
+= Badges: #class=badge# New Feature # #class=badge# v1.0 #
+= Ruby furigana typography: #ruby# 漢字 | かんじ #
+
+** Quotes & Dividers !~quotes-section~!
+-
+< This is a single blockquote in Vie using the clean angle delimiter. #
+
+|\ Multi-layer quote depth 1
+||\ Nested inner quote depth 2
+|||\ Deepest insight depth 3
+|\ Back to depth 1
+
+** Description List (Glossary)
+#dl#
+? Falcon : A high-performance, statically typed programming language.
+? Vie : A secure, pure-delimiter markup format without HTML vulnerabilities.
+#
+
+** Lists & Task Dashboard
+1. First numbered milestone
+2. Second numbered milestone
+3. Third numbered milestone
+
+#MLL#
+&System Architecture&
+ + Front-end Interactive Editor
+ + Core Parser Pipeline
+&Security Layer&
+ + Complete HTML Neutralization
+ + Attribute Sanitizer
+#
+
+Track tasks with built-in status badges and interactive Unicode sliders:
+[x] Finished designing Vie language syntax
+[p] Testing parser engine in playground
+[b:8] Overall project completion slider (80%)
+[a] Action needed: Deploy documentation to web
+[i] Informational note: Zero HTML tag leakage
+[c] Cancelled legacy Markdown HTML tags
+
+** Data Tables with Alignment
+#caption !title=2026 Developer Tooling Comparison#
+#table-header#
+| #!left# Feature | #!centre# Markdown (.md) | #!right# Vie (.vie) |
+| .-              | .-.                      | -.                  |
+| HTML Tag Safety | ❌ Vulnerable to XSS      | 🛡️ 100% Escaped     |
+| Task Sliders    | ❌ None                  | ✅ Built-in [b:7]   |
+| Custom Colors   | ⚠️ Needs raw HTML        | ✅ Native #col=#    |
+| Code Headers    | ⚠️ Non-standard          | ✅ Native Support   |
+#tfoot#
+| Overall Score   | 7.5 / 10                 | 10 / 10             |
+#
+
+** Code Blocks & Mathematics
+#code-header !file=demo.falcon#
+fn calculate_metrics(items: Array) -> Number {
+    return items.reduce(|acc, val| acc + val, 0);
+}
+#
+
+#code !line-numbers=1-3#
+let name = "Vie";
+let version = 1.0;
+print("Ready!");
+#
+
+Display math with KaTeX:
+$$
+f(x) = \int_{-\infty}^{\infty} \hat{f}(\xi)\,e^{2 \pi i \xi x}\,d\xi
+$$
+
+** Containers, Callouts & Interactive UI
+#call=note# Vie is completely independent of HTML DOM rendering rules. #
+#call=tip# Try typing in the left pane to see live re-rendering on the right! #
+#call=warning# Remember that raw HTML tags will never render as DOM elements. #
+#call=success# Parser initialized and synced smoothly. #
+
+#card !header=Interactive Component Card#
+This is a cleanly styled card container with header support!
+#progress !value=85%/100% !bar="empty=_ ; full=0"#
+#meter !value=0.85 !min=0 !max=1 #
+#
+
+#details !summary=Click here to expand hidden technical details#
+This collapsible accordion uses native Vie disclosure formatting:
+= Tokenizer pre-scans headers for Table of Contents
+= Strict attribute parsing with `!` delimiters
+= Sanitized modifier chaining with `+`
+#
+
+** Interactive Forms & Sanitized Inputs
+#input !type=text !name=username !placeholder=Enter your developer handle #
+#input !type=password !name=secret !placeholder=Secret key #
+#input !type=radio !name=plan !button1text=Personal !button2text=Enterprise !defaultpick=button1 !selected_button_color=#38bdf8 #
+#select !name=role !options=Architect,Developer,Designer,Student #
+#textarea !rows=3 !placeholder=Share your thoughts on Vie... #
+#button !type=submit # Save Profile #
+
+#footer# Vie Language Project © 2026 Kostis. Built with passion for clean markup. #

@@ -575,6 +575,68 @@ class EditorController {
     }
   }
 
+  // Vie (.vie) Markup Formatting actions
+  formatVIE(action, payload = {}) {
+    const textarea = this.textarea;
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const val = textarea.value;
+    const selected = val.substring(start, end);
+
+    switch (action) {
+      case 'bold':
+        this.wrapOrInsert('**', '**', selected || 'bold text');
+        break;
+      case 'italic':
+        this.wrapOrInsert('*', '*', selected || 'italic text');
+        break;
+      case 'underline':
+        this.wrapOrInsert('_', '_', selected || 'underlined text');
+        break;
+      case 'strike':
+      case 'strikethrough':
+        this.wrapOrInsert('~', '~', selected || 'struck text');
+        break;
+      case 'highlight':
+        this.wrapOrInsert('==', '==', selected || 'highlighted text');
+        break;
+      case 'kbd':
+        this.wrapOrInsert('[[', ']]', selected || 'Ctrl');
+        break;
+      case 'heading':
+        if (payload.prefix) {
+          this.insertTextAtCursor(`\n${payload.prefix}${selected || 'Header Title'}\n`);
+        }
+        break;
+      case 'callout-note':
+        this.insertTextAtCursor(`\n#callout !type=note !title="Note"\n${selected || 'Note description and important context.'}\n#\n`);
+        break;
+      case 'callout-tip':
+        this.insertTextAtCursor(`\n#callout !type=tip !title="Helpful Tip"\n${selected || 'Useful tip for best results.'}\n#\n`);
+        break;
+      case 'callout-warning':
+        this.insertTextAtCursor(`\n#callout !type=warning !title="Warning"\n${selected || 'Cautionary advice or prerequisite.'}\n#\n`);
+        break;
+      case 'card':
+        this.insertTextAtCursor(`\n#card !title="Card Title"\n${selected || 'Card body content and details.'}\n#\n`);
+        break;
+      case 'details':
+        this.insertTextAtCursor(`\n#details !summary="Click to expand"\n${selected || 'Hidden detailed content inside accordion.'}\n#\n`);
+        break;
+      case 'input':
+        this.insertTextAtCursor(`\n#input !type=text !name=custom_field !placeholder="Enter value..." #\n`);
+        break;
+      case 'table':
+        this.insertTextAtCursor(`\n#table !caption="Data Table"\n| Column 1 | Column 2 | Column 3 |\n|---|---|---|\n| Cell 1 | Cell 2 | Cell 3 |\n| Cell 4 | Cell 5 | Cell 6 |\n#\n`);
+        break;
+      case 'divider':
+        this.insertTextAtCursor('\n---\n');
+        break;
+      default:
+        break;
+    }
+  }
+
   wrapOrInsert(before, after, defaultText) {
     const textarea = this.textarea;
     const start = textarea.selectionStart;
