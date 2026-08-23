@@ -62,8 +62,14 @@
 [data-theme="dark"] .welcome-titles h1,
 [data-theme="dark"] .welcome-titles p,
 [data-theme="dark"] .welcome-section-title,
+[data-theme="dark"] .welcome-action-btn,
+[data-theme="dark"] .action-title,
+[data-theme="dark"] .action-desc,
 [data-theme="dark"] .recent-item-title,
+[data-theme="dark"] .recent-item-btn,
 [data-theme="dark"] .welcome-link-btn,
+[data-theme="dark"] .welcome-checkbox-label,
+[data-theme="dark"] .welcome-checkbox-label span,
 [data-theme="dark"] .editor-textarea,
 [data-theme="dark"] .header-actions button,
 [data-theme="dark"] .header-actions span,
@@ -1521,15 +1527,17 @@ kbd {
 }
 
 .welcome-titles h1 {
-  font-size: 26px;
-  font-weight: 600;
-  color: var(--text-main);
+  font-size: 28px;
+  font-weight: 700;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
   letter-spacing: -0.5px;
 }
 
 .welcome-titles p {
   font-size: 13px;
-  color: var(--text-muted);
+  color: #cbd5e1 !important;
+  -webkit-text-fill-color: #cbd5e1 !important;
   margin-top: 4px;
 }
 
@@ -1552,10 +1560,11 @@ kbd {
 
 .welcome-section-title {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  color: var(--text-muted);
+  color: #94a3b8 !important;
+  -webkit-text-fill-color: #94a3b8 !important;
   margin-bottom: 12px;
 }
 
@@ -1573,12 +1582,14 @@ kbd {
 .btn-link-xs {
   background: transparent;
   border: none;
-  color: var(--text-dim);
+  color: #94a3b8 !important;
+  -webkit-text-fill-color: #94a3b8 !important;
   font-size: 11px;
   cursor: pointer;
 }
 .btn-link-xs:hover {
-  color: var(--text-main);
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
   text-decoration: underline;
 }
 
@@ -1596,7 +1607,8 @@ kbd {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
-  color: var(--text-main);
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
   cursor: pointer;
   text-align: left;
   transition: all var(--transition-fast);
@@ -1624,7 +1636,7 @@ kbd {
 
 .welcome-action-btn:hover .action-icon {
   background-color: var(--accent);
-  color: #ffffff;
+  color: #ffffff !important;
   border-color: var(--accent);
 }
 
@@ -1635,19 +1647,27 @@ kbd {
 }
 
 .action-title {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-main);
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
 }
 
 .action-desc {
-  font-size: 11px;
-  color: var(--text-muted);
+  font-size: 12px;
+  color: #94a3b8 !important;
+  -webkit-text-fill-color: #94a3b8 !important;
   margin-top: 2px;
 }
 
 .welcome-action-btn kbd {
   font-size: 10px;
+  color: #cbd5e1 !important;
+  -webkit-text-fill-color: #cbd5e1 !important;
+  background-color: var(--bg-app);
+  border: 1px solid var(--border-subtle);
+  padding: 2px 6px;
+  border-radius: 4px;
 }
 
 .welcome-recent-list {
@@ -1661,7 +1681,8 @@ kbd {
 
 .welcome-empty-recent {
   font-size: 12px;
-  color: var(--text-dim);
+  color: #94a3b8 !important;
+  -webkit-text-fill-color: #94a3b8 !important;
   padding: 12px;
   background-color: var(--bg-surface);
   border-radius: var(--radius-sm);
@@ -1675,7 +1696,8 @@ kbd {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
-  color: var(--text-main);
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
   cursor: pointer;
   text-align: left;
   transition: background var(--transition-fast);
@@ -1687,13 +1709,15 @@ kbd {
 
 .recent-item-title {
   font-size: 12px;
-  font-weight: 500;
-  color: var(--accent);
+  font-weight: 600;
+  color: var(--accent) !important;
+  -webkit-text-fill-color: var(--accent) !important;
 }
 
 .recent-item-path {
   font-size: 10px;
-  color: var(--text-dim);
+  color: #94a3b8 !important;
+  -webkit-text-fill-color: #94a3b8 !important;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1711,7 +1735,8 @@ kbd {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
-  color: var(--text-main);
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
   font-size: 12px;
   cursor: pointer;
   text-align: left;
@@ -1720,7 +1745,8 @@ kbd {
 
 .welcome-link-btn:hover {
   background-color: var(--bg-surface-hover);
-  color: var(--accent);
+  color: var(--accent) !important;
+  -webkit-text-fill-color: var(--accent) !important;
 }
 
 .welcome-footer {
@@ -1735,13 +1761,56 @@ kbd {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
-  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 500;
+  color: #e2e8f0 !important;
+  -webkit-text-fill-color: #e2e8f0 !important;
   cursor: pointer;
 }
 
 .welcome-checkbox-label input {
   cursor: pointer;
+}
+
+/* Light & Sepia theme specific adjustments */
+[data-theme="light"] .welcome-titles h1,
+[data-theme="light"] .action-title,
+[data-theme="light"] .welcome-action-btn,
+[data-theme="light"] .recent-item-btn,
+[data-theme="light"] .welcome-link-btn {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+}
+[data-theme="light"] .welcome-titles p,
+[data-theme="light"] .welcome-section-title,
+[data-theme="light"] .action-desc,
+[data-theme="light"] .welcome-empty-recent,
+[data-theme="light"] .recent-item-path,
+[data-theme="light"] .welcome-checkbox-label {
+  color: #475569 !important;
+  -webkit-text-fill-color: #475569 !important;
+}
+[data-theme="light"] .welcome-action-btn kbd {
+  color: #334155 !important;
+  -webkit-text-fill-color: #334155 !important;
+}
+
+[data-theme="sepia"] .welcome-titles h1,
+[data-theme="sepia"] .action-title,
+[data-theme="sepia"] .welcome-action-btn,
+[data-theme="sepia"] .recent-item-btn,
+[data-theme="sepia"] .welcome-link-btn {
+  color: #24170e !important;
+  -webkit-text-fill-color: #24170e !important;
+}
+[data-theme="sepia"] .welcome-titles p,
+[data-theme="sepia"] .welcome-section-title,
+[data-theme="sepia"] .action-desc,
+[data-theme="sepia"] .welcome-empty-recent,
+[data-theme="sepia"] .recent-item-path,
+[data-theme="sepia"] .welcome-checkbox-label {
+  color: #5c432b !important;
+  -webkit-text-fill-color: #5c432b !important;
 }
 
 /* --------------------------------------------------
