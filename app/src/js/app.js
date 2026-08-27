@@ -30,6 +30,7 @@ class CrossNotepadApp {
     this.initEditor();
     this.initTheme();
     this.initCustomAccent();
+    this.initActivityBar();
     this.initWelcomeScreen();
     this.initUnicodeViewer();
     this.initSettingsModal();
@@ -208,7 +209,8 @@ class CrossNotepadApp {
       cursorPos: this.dom.cursorPos,
       wordCount: this.dom.wordCount,
       charCount: this.dom.charCount,
-      readingTime: this.dom.readingTime
+      readingTime: this.dom.readingTime,
+      caretHueDisplay: document.getElementById('caret-hue-display')
     });
 
     MarkdownManager.init();
@@ -221,10 +223,12 @@ class CrossNotepadApp {
         if (!activeTab.isDirty) {
           activeTab.isDirty = true;
           this.updateTabElement(activeTab);
+          this.updateSidebarOpenEditors();
           this.updateSaveStatus('Unsaved');
         }
       }
       this.updateMarkdownPreview();
+      this.updateDocumentOutline();
       this.scheduleSessionSave();
     });
   }
@@ -812,32 +816,61 @@ class CrossNotepadApp {
   renderRecentFiles() {
     const recent = this.getRecentFiles();
     const listEl = this.dom.welcomeRecentList;
-    listEl.innerHTML = '';
+    const sidebarList = document.getElementById('sidebar-recent-list');
 
-    if (recent.length === 0) {
-      listEl.innerHTML = '<div class="welcome-empty-recent">No recent documents yet</div>';
-      return;
+    if (listEl) {
+      listEl.innerHTML = '';
+      if (recent.length === 0) {
+        listEl.innerHTML = '<div class="welcome-empty-recent">No recent documents yet</div>';
+      } else {
+        recent.forEach(item => {
+          const btn = document.createElement('button');
+          btn.className = 'recent-item-btn';
+          btn.innerHTML = `
+            <span class="recent-item-title">${this.escapeHtml(item.name)}</span>
+            <span class="recent-item-path" title="${this.escapeHtml(item.path)}">${this.escapeHtml(item.path)}</span>
+          `;
+          btn.addEventListener('click', async () => {
+            if (this.isElectron && item.path) {
+              try {
+                const res = await window.electronAPI.readFile(item.path);
+                this.loadFileIntoTab(res.fileName, res.filePath, res.content);
+              } catch (e) {
+                alert('Could not open recent file: ' + e.message);
+              }
+            }
+          });
+          listEl.appendChild(btn);
+        });
+      }
     }
 
-    recent.forEach(item => {
-      const btn = document.createElement('button');
-      btn.className = 'recent-item-btn';
-      btn.innerHTML = `
-        <span class="recent-item-title">${item.name}</span>
-        <span class="recent-item-path" title="${item.path}">${item.path}</span>
-      `;
-      btn.addEventListener('click', async () => {
-        if (this.isElectron && item.path) {
-          try {
-            const res = await window.electronAPI.readFile(item.path);
-            this.loadFileIntoTab(res.fileName, res.filePath, res.content);
-          } catch (e) {
-            alert('Could not open recent file: ' + e.message);
-          }
-        }
-      });
-      listEl.appendChild(btn);
-    });
+    if (sidebarList) {
+      sidebarList.innerHTML = '';
+      if (recent.length === 0) {
+        sidebarList.innerHTML = '<div class="sidebar-empty-msg">No recent files</div>';
+      } else {
+        recent.forEach(item => {
+          const treeItem = document.createElement('div');
+          treeItem.className = 'sidebar-tree-item';
+          treeItem.innerHTML = `
+            <span class="tree-item-icon"><svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path></svg></span>
+            <span class="tree-item-title" title="${this.escapeHtml(item.path)}">${this.escapeHtml(item.name)}</span>
+          `;
+          treeItem.addEventListener('click', async () => {
+            if (this.isElectron && item.path) {
+              try {
+                const res = await window.electronAPI.readFile(item.path);
+                this.loadFileIntoTab(res.fileName, res.filePath, res.content);
+              } catch (e) {
+                alert('Could not open recent file: ' + e.message);
+              }
+            }
+          });
+          sidebarList.appendChild(treeItem);
+        });
+      }
+    }
   }
 
   // Tabs Management & Session Persistence
@@ -1117,6 +1150,9 @@ class CrossNotepadApp {
     this.updateSaveStatus(targetTab.isDirty ? 'Unsaved' : 'Saved');
 
     this.updateMarkdownPreview();
+    this.updateBreadcrumbs();
+    this.updateSidebarOpenEditors();
+    this.updateDocumentOutline();
     this.scheduleSessionSave();
   }
 
@@ -1141,6 +1177,7 @@ class CrossNotepadApp {
       const nextTab = this.tabs[Math.max(0, tabIndex - 1)];
       this.switchTab(nextTab.id);
     }
+    this.updateSidebarOpenEditors();
     this.scheduleSessionSave();
   }
 
@@ -2301,6 +2338,419 @@ class CrossNotepadApp {
         document.body.style.userSelect = '';
       }
     });
+  }
+
+  initActivityBar() {
+    const activityButtons = {
+      explorer: document.getElementById('activity-btn-explorer'),
+      outline: document.getElementById('activity-btn-outline'),
+      unicode: document.getElementById('activity-btn-unicode'),
+      settings: document.getElementById('activity-btn-settings')
+    };
+
+    const sidebarViews = {
+      explorer: document.getElementById('sidebar-view-explorer'),
+      outline: document.getElementById('sidebar-view-outline'),
+      unicode: document.getElementById('sidebar-view-unicode'),
+      settings: document.getElementById('sidebar-view-settings')
+    };
+
+    const sidebarTitle = document.getElementById('sidebar-title');
+    const primarySidebar = document.getElementById('primary-sidebar');
+    const btnCollapseSidebar = document.getElementById('btn-collapse-sidebar');
+    const btnActivityAI = document.getElementById('activity-btn-ai');
+
+    let currentView = 'explorer';
+
+    const switchSidebarView = (viewName) => {
+      if (currentView === viewName && primarySidebar && !primarySidebar.classList.contains('collapsed')) {
+        primarySidebar.classList.add('collapsed');
+        Object.values(activityButtons).forEach(btn => btn && btn.classList.remove('active'));
+        return;
+      }
+
+      if (primarySidebar) primarySidebar.classList.remove('collapsed');
+      currentView = viewName;
+
+      Object.entries(activityButtons).forEach(([name, btn]) => {
+        if (btn) btn.classList.toggle('active', name === viewName);
+      });
+
+      Object.entries(sidebarViews).forEach(([name, view]) => {
+        if (view) view.classList.toggle('hidden', name !== viewName);
+      });
+
+      if (sidebarTitle) {
+        sidebarTitle.textContent = viewName.toUpperCase();
+      }
+
+      if (viewName === 'outline') {
+        this.updateDocumentOutline();
+      } else if (viewName === 'explorer') {
+        this.updateSidebarOpenEditors();
+        this.renderRecentFiles();
+      }
+    };
+
+    Object.entries(activityButtons).forEach(([name, btn]) => {
+      if (btn) {
+        btn.addEventListener('click', () => switchSidebarView(name));
+      }
+    });
+
+    if (btnCollapseSidebar && primarySidebar) {
+      btnCollapseSidebar.addEventListener('click', () => {
+        primarySidebar.classList.add('collapsed');
+        Object.values(activityButtons).forEach(btn => btn && btn.classList.remove('active'));
+      });
+    }
+
+    if (btnActivityAI) {
+      btnActivityAI.addEventListener('click', () => {
+        this.toggleAIPane();
+      });
+    }
+
+    // Sidebar Section Collapsing
+    const secOpened = document.getElementById('sec-header-opened');
+    const secRecent = document.getElementById('sec-header-recent');
+    if (secOpened) {
+      secOpened.addEventListener('click', () => {
+        secOpened.closest('.sidebar-section').classList.toggle('collapsed');
+      });
+    }
+    if (secRecent) {
+      secRecent.addEventListener('click', (e) => {
+        if (!e.target.closest('#btn-sidebar-clear-recent')) {
+          secRecent.closest('.sidebar-section').classList.toggle('collapsed');
+        }
+      });
+    }
+
+    const btnClearRecent = document.getElementById('btn-sidebar-clear-recent');
+    if (btnClearRecent) {
+      btnClearRecent.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.clearRecentFiles();
+      });
+    }
+
+    // Sidebar Header Actions
+    const sidebarActionNew = document.getElementById('sidebar-action-new');
+    const sidebarActionOpen = document.getElementById('sidebar-action-open');
+    if (sidebarActionNew) sidebarActionNew.addEventListener('click', () => this.createTab());
+    if (sidebarActionOpen) sidebarActionOpen.addEventListener('click', () => this.openFile());
+
+    // Sidebar Resizer Dragging
+    const resizer = document.getElementById('sidebar-resizer');
+    if (resizer && primarySidebar) {
+      let isResizing = false;
+      resizer.addEventListener('mousedown', (e) => {
+        isResizing = true;
+        resizer.classList.add('resizing');
+        document.body.style.cursor = 'col-resize';
+        e.preventDefault();
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isResizing) return;
+        const newWidth = Math.max(160, Math.min(500, e.clientX - 48));
+        primarySidebar.style.width = newWidth + 'px';
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (isResizing) {
+          isResizing = false;
+          resizer.classList.remove('resizing');
+          document.body.style.cursor = '';
+        }
+      });
+    }
+
+    this.initSidebarUnicode();
+    this.initSidebarSettings();
+  }
+
+  initSidebarUnicode() {
+    const grid = document.getElementById('sidebar-unicode-grid');
+    const search = document.getElementById('sidebar-unicode-search');
+    const btnFull = document.getElementById('btn-open-full-unicode');
+
+    if (btnFull) {
+      btnFull.addEventListener('click', () => this.openUnicodeModal());
+    }
+
+    if (!grid) return;
+
+    const commonSymbols = [
+      '→', '←', '↑', '↓', '↔', '⇒', '⇐', '⇑', '⇓', '⇔',
+      '★', '☆', '✦', '✧', '✓', '✔', '✕', '✖', '●', '○',
+      '■', '□', '◆', '◇', '▲', '▼', '►', '◄', '░', '█',
+      '±', '×', '÷', '≠', '≈', '≤', '≥', '∞', '∑', '√',
+      'π', 'Ω', 'α', 'β', 'γ', 'δ', 'θ', 'λ', 'μ', 'σ',
+      '€', '$', '£', '¥', '₹', '¢', '©', '®', '™', '§',
+      '①', '②', '③', '④', '⑤', '❶', '❷', '❸', '❹', '❺',
+      '♠', '♣', '♥', '♦', '♪', '♫', '⚡', '🔥', '💡', '🚀'
+    ];
+
+    const renderGrid = (symbols) => {
+      grid.innerHTML = '';
+      symbols.forEach(sym => {
+        const tile = document.createElement('div');
+        tile.className = 'sidebar-unicode-tile';
+        tile.textContent = sym;
+        tile.title = `Insert ${sym}`;
+        tile.addEventListener('click', () => {
+          this.editor.insertAtCursor(sym);
+          this.editor.textarea.focus();
+        });
+        grid.appendChild(tile);
+      });
+    };
+
+    renderGrid(commonSymbols);
+
+    if (search) {
+      search.addEventListener('input', () => {
+        const q = search.value.toLowerCase().trim();
+        if (!q) {
+          renderGrid(commonSymbols);
+        } else {
+          renderGrid(commonSymbols.filter(s => s.toLowerCase().includes(q)));
+        }
+      });
+    }
+
+    const cats = document.getElementById('sidebar-unicode-cats');
+    if (cats) {
+      cats.querySelectorAll('.cat-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          cats.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+          pill.classList.add('active');
+          const cat = pill.getAttribute('data-cat');
+          if (cat === 'all') {
+            renderGrid(commonSymbols);
+          } else if (cat === 'arrows') {
+            renderGrid(['→', '←', '↑', '↓', '↔', '⇒', '⇐', '⇑', '⇓', '⇔', '↗', '↘', '↙', '↖']);
+          } else if (cat === 'math') {
+            renderGrid(['±', '×', '÷', '≠', '≈', '≤', '≥', '∞', '∑', '√', '∫', '∂', '∇', '∈', '∉', '⊂', '⊆']);
+          } else if (cat === 'greek') {
+            renderGrid(['α', 'β', 'γ', 'δ', 'ε', 'θ', 'λ', 'μ', 'π', 'σ', 'τ', 'φ', 'ψ', 'ω', 'Ω', 'Δ', 'Σ']);
+          } else if (cat === 'currency') {
+            renderGrid(['$', '€', '£', '¥', '₹', '₽', '₩', '¢', '₿', '₫', '₴']);
+          } else if (cat === 'box') {
+            renderGrid(['■', '□', '◆', '◇', '▲', '▼', '►', '◄', '░', '▒', '▓', '█', '┌', '┐', '└', '┘', '├', '┤', '┬', '┴', '┼']);
+          } else if (cat === 'dingbats') {
+            renderGrid(['★', '☆', '✦', '✧', '✓', '✔', '✕', '✖', '●', '○', '♠', '♣', '♥', '♦', '♪', '♫', '⚡', '🔥', '💡', '🚀']);
+          }
+        });
+      });
+    }
+  }
+
+  initSidebarSettings() {
+    const themeGrid = document.getElementById('sidebar-theme-grid');
+    if (themeGrid) {
+      themeGrid.querySelectorAll('.theme-pick-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const themeVal = btn.getAttribute('data-theme-val');
+          this.setTheme(themeVal);
+          themeGrid.querySelectorAll('.theme-pick-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+        });
+      });
+    }
+
+    const fontSlider = document.getElementById('sidebar-fontsize-slider');
+    const fontVal = document.getElementById('sidebar-fontsize-val');
+    if (fontSlider) {
+      fontSlider.value = this.editor ? this.editor.fontSize : 16;
+      if (fontVal) fontVal.textContent = `${fontSlider.value}px`;
+      fontSlider.addEventListener('input', () => {
+        const size = parseInt(fontSlider.value, 10);
+        if (fontVal) fontVal.textContent = `${size}px`;
+        if (this.editor) this.editor.setFontSize(size);
+      });
+    }
+
+    const caretSlider = document.getElementById('sidebar-caret-slider');
+    if (caretSlider) {
+      caretSlider.value = this.editor ? this.editor.caretHueStep : 10;
+      caretSlider.addEventListener('input', () => {
+        const step = parseInt(caretSlider.value, 10);
+        if (this.editor) this.editor.setCaretHueStep(step);
+      });
+    }
+
+    const accentPicker = document.getElementById('sidebar-accent-picker');
+    const hexInput = document.getElementById('sidebar-custom-hex-picker');
+    const hexText = document.getElementById('sidebar-custom-hex-text');
+
+    if (accentPicker) {
+      accentPicker.querySelectorAll('.accent-color-swatch').forEach(swatch => {
+        swatch.addEventListener('click', () => {
+          const color = swatch.getAttribute('data-color');
+          this.setAccentColor(color);
+          accentPicker.querySelectorAll('.accent-color-swatch').forEach(s => s.classList.remove('active'));
+          swatch.classList.add('active');
+          if (hexInput) hexInput.value = color;
+          if (hexText) hexText.value = color;
+        });
+      });
+    }
+
+    if (hexInput) {
+      hexInput.addEventListener('input', (e) => {
+        const color = e.target.value;
+        this.setAccentColor(color);
+        if (hexText) hexText.value = color;
+      });
+    }
+    if (hexText) {
+      hexText.addEventListener('change', (e) => {
+        const color = e.target.value;
+        if (/^#[0-9A-Fa-f]{6}$/.test(color)) {
+          this.setAccentColor(color);
+          if (hexInput) hexInput.value = color;
+        }
+      });
+    }
+  }
+
+  updateBreadcrumbs() {
+    const tab = this.getActiveTab();
+    const breadcrumbFilename = document.getElementById('breadcrumb-filename');
+    const breadcrumbPath = document.getElementById('breadcrumb-path');
+    if (!breadcrumbFilename || !breadcrumbPath) return;
+
+    if (!tab || tab.isWelcome) {
+      breadcrumbFilename.textContent = 'Welcome';
+      return;
+    }
+
+    const title = tab.title || 'untitled.txt';
+    breadcrumbFilename.textContent = title;
+
+    if (tab.filePath) {
+      const parts = tab.filePath.replace(/\\/g, '/').split('/').filter(Boolean);
+      if (parts.length > 1) {
+        const folder = parts[parts.length - 2];
+        breadcrumbPath.innerHTML = `
+          <span class="breadcrumb-item"><svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg> ${this.escapeHtml(folder)}</span>
+          <span class="breadcrumb-separator">/</span>
+          <span class="breadcrumb-item active" id="breadcrumb-filename">${this.escapeHtml(title)}</span>
+        `;
+        return;
+      }
+    }
+
+    breadcrumbPath.innerHTML = `
+      <span class="breadcrumb-item"><svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg> workspace</span>
+      <span class="breadcrumb-separator">/</span>
+      <span class="breadcrumb-item active" id="breadcrumb-filename">${this.escapeHtml(title)}</span>
+    `;
+  }
+
+  updateSidebarOpenEditors() {
+    const container = document.getElementById('sidebar-open-editors-list');
+    if (!container) return;
+
+    container.innerHTML = '';
+    this.tabs.forEach(tab => {
+      if (tab.isWelcome) return;
+      const item = document.createElement('div');
+      item.className = 'sidebar-tree-item' + (tab.id === this.activeTabId ? ' active' : '');
+
+      let iconSvg = `<svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path></svg>`;
+      if (tab.format === 'md') {
+        iconSvg = `<svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"></path></svg>`;
+      } else if (tab.format === 'vie') {
+        iconSvg = `<span style="color:#c084fc;font-weight:bold;font-size:10px;">VIE</span>`;
+      } else if (tab.format === 'rtf') {
+        iconSvg = `<span style="color:#38bdf8;font-weight:bold;font-size:10px;">RTF</span>`;
+      }
+
+      item.innerHTML = `
+        <span class="tree-item-icon">${iconSvg}</span>
+        <span class="tree-item-title">${this.escapeHtml(tab.title || 'untitled')}</span>
+        ${tab.isDirty ? '<span class="tab-dirty-indicator" style="opacity:1;"></span>' : ''}
+        <button class="tree-item-close" title="Close"><svg viewBox="0 0 24 24" width="11" height="11" stroke="currentColor" stroke-width="2" fill="none"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      `;
+
+      item.addEventListener('click', (e) => {
+        if (e.target.closest('.tree-item-close')) {
+          e.stopPropagation();
+          this.closeTab(tab.id);
+        } else {
+          this.switchTab(tab.id);
+        }
+      });
+
+      container.appendChild(item);
+    });
+  }
+
+  updateDocumentOutline() {
+    const container = document.getElementById('outline-tree-list');
+    if (!container) return;
+
+    const tab = this.getActiveTab();
+    if (!tab || tab.isWelcome || !this.dom.textarea) {
+      container.innerHTML = `<div class="sidebar-empty-msg">Open a Markdown or Vie document to view headings outline</div>`;
+      return;
+    }
+
+    const lines = this.dom.textarea.value.split('\n');
+    const headings = [];
+
+    lines.forEach((line, lineIdx) => {
+      const trimmed = line.trim();
+      if (tab.format === 'md') {
+        const match = trimmed.match(/^(#{1,4})\s+(.+)$/);
+        if (match) {
+          headings.push({ level: match[1].length, text: match[2], line: lineIdx });
+        }
+      } else if (tab.format === 'vie') {
+        if (trimmed.startsWith('(*) ')) {
+          headings.push({ level: 1, text: trimmed.slice(4), line: lineIdx });
+        } else {
+          const match = trimmed.match(/^(\*{1,4})\s+(.+)$/);
+          if (match) {
+            headings.push({ level: match[1].length, text: match[2], line: lineIdx });
+          }
+        }
+      }
+    });
+
+    if (headings.length === 0) {
+      container.innerHTML = `<div class="sidebar-empty-msg">No headings found in this document</div>`;
+      return;
+    }
+
+    container.innerHTML = '';
+    headings.forEach(h => {
+      const item = document.createElement('div');
+      item.className = `outline-item h${h.level}`;
+      item.innerHTML = `<span style="opacity:0.6;font-size:10px;">H${h.level}</span> <span>${this.escapeHtml(h.text)}</span>`;
+      item.addEventListener('click', () => {
+        this.scrollToLine(h.line);
+      });
+      container.appendChild(item);
+    });
+  }
+
+  scrollToLine(lineIdx) {
+    if (!this.dom.textarea) return;
+    const lines = this.dom.textarea.value.split('\n');
+    let charPos = 0;
+    for (let i = 0; i < lineIdx && i < lines.length; i++) {
+      charPos += lines[i].length + 1;
+    }
+    this.dom.textarea.focus();
+    this.dom.textarea.setSelectionRange(charPos, charPos);
+
+    const lineHeight = this.editor ? this.editor.lineHeight : 24;
+    this.dom.textarea.scrollTop = lineIdx * lineHeight;
   }
 
   initElectronListeners() {

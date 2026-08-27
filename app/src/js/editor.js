@@ -62,8 +62,14 @@ class EditorController {
     let color;
     if (this.rainbowCaretEnabled) {
       color = `hsl(${this.caretHue}, 100%, 65%)`;
+      if (this.statusBarEls.caretHueDisplay) {
+        this.statusBarEls.caretHueDisplay.innerHTML = `<span class="caret-indicator-dot" style="background:${color};color:${color};"></span><span>🌈 Caret: ${this.caretHue}°</span>`;
+      }
     } else {
       color = this.staticCaretColor || '#38bdf8';
+      if (this.statusBarEls.caretHueDisplay) {
+        this.statusBarEls.caretHueDisplay.innerHTML = `<span class="caret-indicator-dot" style="background:${color};color:${color};"></span><span>Caret: Static</span>`;
+      }
     }
     this.textarea.style.setProperty('caret-color', color, 'important');
     document.documentElement.style.setProperty('--dynamic-caret-color', color);
