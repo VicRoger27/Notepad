@@ -31,26 +31,28 @@ async function buildStandalone() {
   const targetExe = path.join(electronDist, 'CrossNotepad.exe');
   const sourceExe = path.join(electronDist, 'electron.exe');
 
-  // 1. Create CrossNotepad.exe
-  if (fs.existsSync(sourceExe)) {
-    fs.copyFileSync(sourceExe, targetExe);
+  // 1. Create CrossNotepad.exe if needed
+  try {
+    if (fs.existsSync(sourceExe) && !fs.existsSync(targetExe)) {
+      fs.copyFileSync(sourceExe, targetExe);
+      console.log('[Standalone Packager] Embedding high-res icons and metadata into CrossNotepad.exe...');
+      await rcedit(targetExe, {
+        icon: iconPath,
+        'version-string': {
+          ProductName: 'Cross Notepad',
+          FileDescription: 'Cross Notepad',
+          CompanyName: 'Vopple',
+          LegalCopyright: 'Copyright © 2026 Vopple',
+          OriginalFilename: 'CrossNotepad.exe',
+          InternalName: 'CrossNotepad'
+        },
+        'file-version': '1.0.0',
+        'product-version': '1.0.0'
+      });
+    }
+  } catch (e) {
+    console.warn('[Standalone Packager] Notice on executable branding:', e.message);
   }
-
-  // 2. Brand executable
-  console.log('[Standalone Packager] Embedding high-res icons and metadata into CrossNotepad.exe...');
-  await rcedit(targetExe, {
-    icon: iconPath,
-    'version-string': {
-      ProductName: 'Cross Notepad',
-      FileDescription: 'Cross Notepad',
-      CompanyName: 'Vopple',
-      LegalCopyright: 'Copyright © 2026 Vopple',
-      OriginalFilename: 'CrossNotepad.exe',
-      InternalName: 'CrossNotepad'
-    },
-    'file-version': '1.0.0',
-    'product-version': '1.0.0'
-  });
 
   // 3. Package app code into resources/app
   console.log('[Standalone Packager] Packaging app source code into resources/app...');

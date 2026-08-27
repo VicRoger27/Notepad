@@ -606,10 +606,13 @@ if (!gotTheLock) {
   app.quit();
 } else {
   app.on('second-instance', async (event, commandLine, workingDirectory) => {
-    // Focus the existing window
-    const firstWin = Array.from(windows)[0];
+    let firstWin = Array.from(windows)[0];
+    if (!firstWin || firstWin.isDestroyed()) {
+      firstWin = createNotepadWindow({ mode: 'ai' });
+    }
     if (firstWin) {
       if (firstWin.isMinimized()) firstWin.restore();
+      firstWin.show();
       firstWin.focus();
 
       // Extract file path from command line
@@ -650,9 +653,7 @@ if (!gotTheLock) {
     if (aiProcess) {
       try { aiProcess.kill(); } catch (e) {}
     }
-    if (process.platform !== 'darwin') {
-      app.quit();
-    }
+    app.quit();
   });
 }
 
