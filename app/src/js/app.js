@@ -2077,7 +2077,7 @@ class CrossNotepadApp {
         this.spawnUltralightWindow();
         return;
       }
-      if (isCtrl && e.shiftKey && (code === 'KeyZ' || key === 'z')) {
+      if (isCtrl && e.shiftKey && (code === 'KeyA' || key === 'a')) {
         e.preventDefault();
         e.stopPropagation();
         this.spawnAIWindowAndTransfer();
