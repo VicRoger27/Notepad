@@ -600,60 +600,20 @@ ipcMain.handle('app:relaunch-with-ai', async () => {
   createNotepadWindow({ mode: 'ai' });
 });
 
-const gotTheLock = app.requestSingleInstanceLock();
+app.whenReady().then(() => {
+  startAIService();
+  buildMenu();
+  createNotepadWindow({ mode: 'ai' });
 
-if (!gotTheLock) {
+  app.on('activate', () => {
+    if (windows.size === 0) createNotepadWindow({ mode: 'ai' });
+  });
+});
+
+app.on('window-all-closed', () => {
+  if (aiProcess) {
+    try { aiProcess.kill(); } catch (e) {}
+  }
   app.quit();
-} else {
-  app.on('second-instance', async (event, commandLine, workingDirectory) => {
-    let firstWin = Array.from(windows)[0];
-    if (!firstWin || firstWin.isDestroyed()) {
-      firstWin = createNotepadWindow({ mode: 'ai' });
-    }
-    if (firstWin) {
-      if (firstWin.isMinimized()) firstWin.restore();
-      firstWin.show();
-      firstWin.focus();
-
-      // Extract file path from command line
-      const args = commandLine.slice(app.isPackaged ? 1 : 2);
-      const filePathArg = args.find(arg => !arg.startsWith('--') && !arg.startsWith('-'));
-      if (filePathArg) {
-        try {
-          const resolvedPath = path.isAbsolute(filePathArg)
-            ? filePathArg
-            : path.resolve(workingDirectory || process.cwd(), filePathArg);
-          const stats = await fs.stat(resolvedPath);
-          if (stats.isFile()) {
-            const content = await readTextFileUniversal(resolvedPath);
-            firstWin.webContents.send('file:opened-from-cli', {
-              path: resolvedPath,
-              name: path.basename(resolvedPath),
-              content: content
-            });
-          }
-        } catch (err) {
-          console.error('[Electron] Failed to open file from second instance:', err);
-        }
-      }
-    }
-  });
-
-  app.whenReady().then(() => {
-    startAIService();
-    buildMenu();
-    createNotepadWindow({ mode: 'ai' });
-
-    app.on('activate', () => {
-      if (windows.size === 0) createNotepadWindow({ mode: 'ai' });
-    });
-  });
-
-  app.on('window-all-closed', () => {
-    if (aiProcess) {
-      try { aiProcess.kill(); } catch (e) {}
-    }
-    app.quit();
-  });
-}
+});
 
