@@ -96,7 +96,7 @@ NotePad/
 | <kbd>Ctrl+U</kbd> | Unicode Symbol & Character Viewer |
 | <kbd>Ctrl+,</kbd> | Preferences, Caret Speed & Custom Accents |
 | <kbd>Ctrl+Shift+X</kbd> | Switch to Ultralight Mode (No AI) |
-| <kbd>Ctrl+Shift+Z</kbd> | Switch to AI-Enabled Mode |
+| <kbd>Ctrl+Shift+A</kbd> | Switch to AI-Enabled Mode |
 | <kbd>Alt+Z</kbd> | Toggle Word Wrap |
 | <kbd>Alt+L</kbd> | Toggle Line Numbers |
 | <kbd>F5</kbd> | Insert Current Date & Time |

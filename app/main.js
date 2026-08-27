@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, dialog, Menu, nativeTheme, globalShortcut } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, Menu, nativeTheme } = require('electron');
 const path = require('path');
 const fs = require('fs').promises;
 const { spawn } = require('child_process');
@@ -317,7 +317,7 @@ function buildMenu() {
         },
         {
           label: 'Switch to &AI Enabled Window (Migrate Docs)',
-          accelerator: 'CmdOrCtrl+Shift+Z',
+          accelerator: 'CmdOrCtrl+Shift+A',
           click: (m, win) => {
             if (win) {
               win.webContents.send('menu:trigger-ai-transfer');
@@ -641,36 +641,9 @@ if (!gotTheLock) {
     buildMenu();
     createNotepadWindow({ mode: 'ai' });
 
-    // System-level Global Shortcuts for guaranteed instant capture
-    try {
-      globalShortcut.register('CommandOrControl+Shift+X', () => {
-        const focusedWin = BrowserWindow.getFocusedWindow();
-        if (focusedWin) {
-          focusedWin.webContents.send('menu:trigger-ultralight');
-        } else {
-          createNotepadWindow({ mode: 'ultralight' });
-        }
-      });
-
-      globalShortcut.register('CommandOrControl+Shift+Z', () => {
-        const focusedWin = BrowserWindow.getFocusedWindow();
-        if (focusedWin) {
-          focusedWin.webContents.send('menu:trigger-ai-transfer');
-        } else {
-          createNotepadWindow({ mode: 'ai' });
-        }
-      });
-    } catch (e) {
-      console.warn('[Electron] Global shortcut register error:', e.message);
-    }
-
     app.on('activate', () => {
       if (windows.size === 0) createNotepadWindow({ mode: 'ai' });
     });
-  });
-
-  app.on('will-quit', () => {
-    globalShortcut.unregisterAll();
   });
 
   app.on('window-all-closed', () => {

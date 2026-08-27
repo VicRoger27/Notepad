@@ -1577,7 +1577,7 @@ class CrossNotepadApp {
       await window.electronAPI.relaunchNoAI();
     } else {
       this.setAIModeUI(false);
-      alert('Switched to Ultralight Mode (No Gemma LLM).\nPress Ctrl+Shift+Z anytime to revert and re-enable local LLM.');
+      alert('Switched to Ultralight Mode (No Gemma LLM).\nPress Ctrl+Shift+A anytime to revert and re-enable local LLM.');
     }
   }
 
