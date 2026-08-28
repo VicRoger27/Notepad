@@ -1,7 +1,6 @@
 const { app, BrowserWindow, ipcMain, dialog, Menu, nativeTheme } = require('electron');
 const path = require('path');
 const fs = require('fs').promises;
-const { spawn } = require('child_process');
 
 app.name = 'Cross Notepad';
 app.setName('Cross Notepad');
@@ -10,91 +9,8 @@ if (process.platform === 'win32') {
 }
 
 let windows = new Set();
-let aiProcess = null;
-
-async function isAIEnabled() {
-  if (process.argv.includes('--no-ai')) {
-    return false;
-  }
-  try {
-    const configPath = path.join(__dirname, '..', 'config', 'ai_config.json');
-    const raw = await fs.readFile(configPath, 'utf8');
-    const cfg = JSON.parse(raw);
-    return cfg.enabled !== false;
-  } catch (e) {
-    return true;
-  }
-}
-
-async function setAIConfig(enabled) {
-  try {
-    const configDir = path.join(__dirname, '..', 'config');
-    await fs.mkdir(configDir, { recursive: true });
-    const configPath = path.join(configDir, 'ai_config.json');
-    const cfg = {
-      enabled: !!enabled,
-      model_name: 'gemma4-e2b-it',
-      model_path: 'C:\\Users\\kosti\\AI Models\\gemma4-e2b-it',
-      auto_start_service: !!enabled,
-      port: 4141
-    };
-    await fs.writeFile(configPath, JSON.stringify(cfg, null, 2), 'utf8');
-  } catch (e) {
-    console.warn('[Electron] Could not write ai_config.json:', e.message);
-  }
-}
-
-async function startAIService() {
-  const enabled = await isAIEnabled();
-  if (!enabled) {
-    console.log('[Electron] Running in Ultralight Mode (Gemma LLM disabled).');
-    return;
-  }
-
-  // Check if AI server is already responsive on port 4141
-  try {
-    const http = require('http');
-    const req = http.get('http://127.0.0.1:4141/api/status', (res) => {
-      console.log('[Electron] AI service already active.');
-    });
-    req.on('error', () => {
-      spawnAIServiceWorker();
-    });
-  } catch (e) {
-    spawnAIServiceWorker();
-  }
-}
-
-function spawnAIServiceWorker() {
-  const pythonCmds = process.platform === 'win32'
-    ? ['py', 'python', 'C:\\Users\\kosti\\AppData\\Local\\Programs\\Python\\Python312\\python.exe']
-    : ['python3', 'python'];
-
-  const aiScript = path.join(__dirname, 'ai_service.py');
-
-  for (const cmd of pythonCmds) {
-    try {
-      aiProcess = spawn(cmd, [aiScript], {
-        detached: false,
-        stdio: 'ignore',
-        windowsHide: true
-      });
-
-      aiProcess.on('error', () => {});
-      if (aiProcess.pid) {
-        console.log(`[Electron] Auto-spawned background AI service with PID ${aiProcess.pid}`);
-        break;
-      }
-    } catch (e) {
-      // Try next python command
-    }
-  }
-}
 
 function createNotepadWindow(options = {}) {
-  const mode = options.mode || 'ai';
-  const docs = options.docs || null;
-
   const iconPath = process.platform === 'win32'
     ? path.join(__dirname, 'src', 'icons', 'icon.ico')
     : path.join(__dirname, 'src', 'icons', 'icon.png');
@@ -104,7 +20,7 @@ function createNotepadWindow(options = {}) {
     height: 720,
     minWidth: 500,
     minHeight: 400,
-    title: mode === 'ultralight' ? 'Cross Notepad (Incognito Mode - No LLM)' : 'Cross Notepad',
+    title: 'Cross Notepad',
     icon: iconPath,
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#1e1e24' : '#ffffff',
     webPreferences: {
@@ -120,16 +36,14 @@ function createNotepadWindow(options = {}) {
     windows.delete(win);
   });
 
-  win.loadFile(path.join(__dirname, 'src', 'index.html'), { query: { mode: mode } });
+  win.loadFile(path.join(__dirname, 'src', 'index.html'));
 
   // Handle CLI argument file opening on first window
   const args = process.argv.slice(app.isPackaged ? 1 : 2);
   const filePathArg = args.find(arg => !arg.startsWith('--') && !arg.startsWith('-'));
 
   win.webContents.once('did-finish-load', async () => {
-    if (docs && Array.isArray(docs) && docs.length > 0) {
-      win.webContents.send('window:restore-docs', docs);
-    } else if (filePathArg && windows.size === 1) {
+    if (filePathArg && windows.size === 1) {
       try {
         const resolvedPath = path.resolve(filePathArg);
         const stats = await fs.stat(resolvedPath);
@@ -159,17 +73,6 @@ function buildMenu() {
           label: '&New File',
           accelerator: 'CmdOrCtrl+N',
           click: (m, win) => win && win.webContents.send('menu:new')
-        },
-        {
-          label: 'New &Incognito Window (No LLM)',
-          accelerator: 'CmdOrCtrl+Shift+X',
-          click: (m, win) => {
-            if (win) {
-              win.webContents.send('menu:trigger-ultralight');
-            } else {
-              createNotepadWindow({ mode: 'ultralight' });
-            }
-          }
         },
         {
           label: '&Open...',
@@ -247,84 +150,53 @@ function buildMenu() {
           label: 'Toggle &Line Numbers',
           accelerator: 'Alt+L',
           click: (m, win) => win && win.webContents.send('menu:toggle-linenumbers')
-        },
-        { type: 'separator' },
-        { role: 'resetZoom' },
-        { role: 'zoomIn' },
-        { role: 'zoomOut' },
-        { type: 'separator' },
-        { role: 'togglefullscreen' },
-        {
-          label: 'Toggle Developer Tools',
-          accelerator: 'F12',
-          click: (m, win) => win && win.webContents.toggleDevTools()
         }
       ]
     },
     {
-      label: '&Format',
+      label: 'F&ormat',
       submenu: [
         {
-          label: 'Bold',
+          label: '&Bold',
           accelerator: 'CmdOrCtrl+B',
           click: (m, win) => win && win.webContents.send('format:bold')
         },
         {
-          label: 'Italic',
+          label: '&Italic',
           accelerator: 'CmdOrCtrl+I',
           click: (m, win) => win && win.webContents.send('format:italic')
         },
         {
-          label: 'Code Block',
+          label: '&Inline Code',
           accelerator: 'CmdOrCtrl+K',
           click: (m, win) => win && win.webContents.send('format:code')
         },
+        { type: 'separator' },
         {
-          label: 'Heading 1',
+          label: 'Heading 1 (#)',
           accelerator: 'CmdOrCtrl+1',
           click: (m, win) => win && win.webContents.send('format:h1')
         },
         {
-          label: 'Heading 2',
+          label: 'Heading 2 (##)',
           accelerator: 'CmdOrCtrl+2',
           click: (m, win) => win && win.webContents.send('format:h2')
         },
         {
-          label: 'Heading 3',
+          label: 'Heading 3 (###)',
           accelerator: 'CmdOrCtrl+3',
           click: (m, win) => win && win.webContents.send('format:h3')
         },
+        { type: 'separator' },
         {
-          label: 'Unordered List',
+          label: 'Bulleted List',
           accelerator: 'CmdOrCtrl+U',
-          click: (m, win) => win && win.webContents.send('format:list')
-        }
-      ]
-    },
-    {
-      label: '&Mode',
-      submenu: [
-        {
-          label: 'New &Incognito Window (No LLM)',
-          accelerator: 'CmdOrCtrl+Shift+X',
-          click: (m, win) => {
-            if (win) {
-              win.webContents.send('menu:trigger-ultralight');
-            } else {
-              createNotepadWindow({ mode: 'ultralight' });
-            }
-          }
+          click: (m, win) => win && win.webContents.send('format:ul')
         },
         {
-          label: 'Switch to &AI Enabled Window (Migrate Docs)',
-          accelerator: 'CmdOrCtrl+Shift+A',
-          click: (m, win) => {
-            if (win) {
-              win.webContents.send('menu:trigger-ai-transfer');
-            } else {
-              createNotepadWindow({ mode: 'ai' });
-            }
-          }
+          label: 'Task Checkbox',
+          accelerator: 'CmdOrCtrl+T',
+          click: (m, win) => win && win.webContents.send('format:task')
         }
       ]
     },
@@ -349,23 +221,8 @@ function buildMenu() {
 }
 
 // -------------------------------------------------------------
-// IPC Communication Handlers
+// Universal Text File Decoder (UTF-8, UTF-16, with/without BOM)
 // -------------------------------------------------------------
-
-ipcMain.handle('window:open-ultralight', (event, docs) => {
-  createNotepadWindow({ mode: 'ultralight', docs: docs || [] });
-  return true;
-});
-
-ipcMain.handle('window:open-ai-and-transfer', (event, docs) => {
-  const callerWin = BrowserWindow.fromWebContents(event.sender);
-  createNotepadWindow({ mode: 'ai', docs: docs || [] });
-  if (callerWin && !callerWin.isDestroyed()) {
-    callerWin.close();
-  }
-  return true;
-});
-
 async function readTextFileUniversal(filePath) {
   const buffer = await fs.readFile(filePath);
   
@@ -391,7 +248,7 @@ async function readTextFileUniversal(filePath) {
     return swapped.toString('utf16le');
   }
 
-  // 4. Universal standard UTF-8 (tolerant to any renamed text file)
+  // 4. Universal standard UTF-8
   try {
     const decoder = new TextDecoder('utf-8', { fatal: false });
     return decoder.decode(buffer);
@@ -399,6 +256,10 @@ async function readTextFileUniversal(filePath) {
     return buffer.toString('utf8');
   }
 }
+
+// -------------------------------------------------------------
+// IPC Communication Handlers
+// -------------------------------------------------------------
 
 ipcMain.handle('file:open-dialog', async (event, options) => {
   const focusedWin = BrowserWindow.getFocusedWindow();
@@ -538,15 +399,6 @@ ipcMain.handle('app:get-platform', () => {
   return process.platform;
 });
 
-ipcMain.handle('app:get-ai-enabled', async () => {
-  return await isAIEnabled();
-});
-
-ipcMain.handle('ai:ensure-service', async () => {
-  await startAIService();
-  return true;
-});
-
 function getSessionFilePath() {
   try {
     const userData = app.getPath('userData');
@@ -592,28 +444,15 @@ ipcMain.handle('session:clear', async () => {
   return true;
 });
 
-ipcMain.handle('app:relaunch-no-ai', async () => {
-  createNotepadWindow({ mode: 'ultralight' });
-});
-
-ipcMain.handle('app:relaunch-with-ai', async () => {
-  createNotepadWindow({ mode: 'ai' });
-});
-
 app.whenReady().then(() => {
-  startAIService();
   buildMenu();
-  createNotepadWindow({ mode: 'ai' });
+  createNotepadWindow();
 
   app.on('activate', () => {
-    if (windows.size === 0) createNotepadWindow({ mode: 'ai' });
+    if (windows.size === 0) createNotepadWindow();
   });
 });
 
 app.on('window-all-closed', () => {
-  if (aiProcess) {
-    try { aiProcess.kill(); } catch (e) {}
-  }
   app.quit();
 });
-

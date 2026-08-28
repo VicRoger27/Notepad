@@ -18,7 +18,8 @@ class EditorController {
     this.applyFontSize();
 
     // Blinking Cursor (Caret) Settings
-    this.rainbowCaretEnabled = localStorage.getItem('cross-notepad-rainbow-caret') !== 'false'; // default true
+    this.rainbowCaretEnabled = localStorage.getItem('cross-notepad-rainbow-caret') === 'true'; // default false/closed
+    this.showCaretInStatusBar = localStorage.getItem('cross-notepad-show-caret-status') === 'true'; // default false
     this.caretHueStep = parseInt(localStorage.getItem('cross-notepad-caret-step') || '10', 10); // default 10 deg
     this.staticCaretColor = localStorage.getItem('cross-notepad-static-caret') || '#38bdf8';
 
@@ -30,8 +31,6 @@ class EditorController {
     this.caretHue = 0;
     this.updateCaretColor();
     if (this.caretInterval) clearInterval(this.caretInterval);
-    // Standard caret blink rate in Windows & Chromium is ~530ms.
-    // Each blink tick advances the hue by the configured degree step (default 10 deg).
     this.caretInterval = setInterval(() => {
       if (!this.rainbowCaretEnabled) return;
       this.caretHue = (this.caretHue + this.caretHueStep) % 360;
@@ -43,6 +42,14 @@ class EditorController {
     this.rainbowCaretEnabled = !!enabled;
     localStorage.setItem('cross-notepad-rainbow-caret', this.rainbowCaretEnabled ? 'true' : 'false');
     this.updateCaretColor();
+  }
+
+  setShowCaretInStatusBar(show) {
+    this.showCaretInStatusBar = !!show;
+    localStorage.setItem('cross-notepad-show-caret-status', this.showCaretInStatusBar ? 'true' : 'false');
+    if (this.statusBarEls.caretHueDisplay) {
+      this.statusBarEls.caretHueDisplay.style.display = (this.showCaretInStatusBar && this.rainbowCaretEnabled) ? 'inline-flex' : 'none';
+    }
   }
 
   setCaretHueStep(step) {
@@ -63,12 +70,13 @@ class EditorController {
     if (this.rainbowCaretEnabled) {
       color = `hsl(${this.caretHue}, 100%, 65%)`;
       if (this.statusBarEls.caretHueDisplay) {
+        this.statusBarEls.caretHueDisplay.style.display = this.showCaretInStatusBar ? 'inline-flex' : 'none';
         this.statusBarEls.caretHueDisplay.innerHTML = `<span class="caret-indicator-dot" style="background:${color};color:${color};"></span><span>🌈 Caret: ${this.caretHue}°</span>`;
       }
     } else {
       color = this.staticCaretColor || '#38bdf8';
       if (this.statusBarEls.caretHueDisplay) {
-        this.statusBarEls.caretHueDisplay.innerHTML = `<span class="caret-indicator-dot" style="background:${color};color:${color};"></span><span>Caret: Static</span>`;
+        this.statusBarEls.caretHueDisplay.style.display = 'none';
       }
     }
     this.textarea.style.setProperty('caret-color', color, 'important');
