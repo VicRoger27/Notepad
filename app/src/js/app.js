@@ -161,8 +161,12 @@ class CrossNotepadApp {
       caretHueDisplay: this.dom.caretHueDisplay
     });
 
-    MarkdownManager.init();
-    MarkdownManager.setupScrollSync(this.dom.textarea, this.dom.previewContent);
+    if (typeof MarkdownManager !== 'undefined') {
+      MarkdownManager.init();
+      if (this.dom.textarea && this.dom.previewContent) {
+        MarkdownManager.setupScrollSync(this.dom.textarea, this.dom.previewContent);
+      }
+    }
 
     this.dom.textarea.addEventListener('input', () => {
       const activeTab = this.getActiveTab();
@@ -1646,14 +1650,14 @@ class CrossNotepadApp {
       this.dom.appBrand.addEventListener('click', () => this.showWelcomeScreen());
     }
 
-    this.dom.btnNewTab.addEventListener('click', () => this.createTab());
-    this.dom.btnOpen.addEventListener('click', () => this.openFile());
-    this.dom.btnSave.addEventListener('click', () => this.saveFile(false));
-    this.dom.btnSaveAs.addEventListener('click', () => this.saveFile(true));
+    if (this.dom.btnNewTab) this.dom.btnNewTab.addEventListener('click', () => this.createTab());
+    if (this.dom.btnOpen) this.dom.btnOpen.addEventListener('click', () => this.openFile());
+    if (this.dom.btnSave) this.dom.btnSave.addEventListener('click', () => this.saveFile(false));
+    if (this.dom.btnSaveAs) this.dom.btnSaveAs.addEventListener('click', () => this.saveFile(true));
 
-    this.dom.btnViewEditor.addEventListener('click', () => this.setViewMode('edit'));
-    this.dom.btnViewSplit.addEventListener('click', () => this.setViewMode('split'));
-    this.dom.btnViewPreview.addEventListener('click', () => this.setViewMode('preview'));
+    if (this.dom.btnViewEditor) this.dom.btnViewEditor.addEventListener('click', () => this.setViewMode('edit'));
+    if (this.dom.btnViewSplit) this.dom.btnViewSplit.addEventListener('click', () => this.setViewMode('split'));
+    if (this.dom.btnViewPreview) this.dom.btnViewPreview.addEventListener('click', () => this.setViewMode('preview'));
 
     // Formatting Toolbar Toggle
     if (this.dom.btnToggleFormatting) {
@@ -1731,71 +1735,89 @@ class CrossNotepadApp {
       }
     }
 
-    this.dom.btnToggleWrap.addEventListener('click', () => {
-      const isWrap = this.editor.toggleWordWrap();
-      this.dom.btnToggleWrap.classList.toggle('active', !isWrap);
-    });
+    if (this.dom.btnToggleWrap) {
+      this.dom.btnToggleWrap.addEventListener('click', () => {
+        const isWrap = this.editor.toggleWordWrap();
+        this.dom.btnToggleWrap.classList.toggle('active', !isWrap);
+      });
+    }
 
-    this.dom.btnToggleLinenums.addEventListener('click', () => {
-      const show = this.editor.toggleLineNumbers();
-      this.dom.btnToggleLinenums.classList.toggle('active', show);
-    });
+    if (this.dom.btnToggleLinenums) {
+      this.dom.btnToggleLinenums.addEventListener('click', () => {
+        const show = this.editor.toggleLineNumbers();
+        this.dom.btnToggleLinenums.classList.toggle('active', show);
+      });
+    }
 
     // Find & Replace
-    this.dom.btnFindToggle.addEventListener('click', () => this.toggleFindBar());
-    this.dom.btnCloseFind.addEventListener('click', () => this.dom.findReplaceBar.classList.add('hidden'));
+    if (this.dom.btnFindToggle) this.dom.btnFindToggle.addEventListener('click', () => this.toggleFindBar());
+    if (this.dom.btnCloseFind) this.dom.btnCloseFind.addEventListener('click', () => this.dom.findReplaceBar.classList.add('hidden'));
 
-    this.dom.findInput.addEventListener('input', () => this.executeFind());
-    this.dom.findInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        if (e.shiftKey) {
-          const res = this.editor.findPrev();
-          this.updateMatchCount(res);
-        } else {
-          const res = this.editor.findNext();
-          this.updateMatchCount(res);
+    if (this.dom.findInput) {
+      this.dom.findInput.addEventListener('input', () => this.executeFind());
+      this.dom.findInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          if (e.shiftKey) {
+            const res = this.editor.findPrev();
+            this.updateMatchCount(res);
+          } else {
+            const res = this.editor.findNext();
+            this.updateMatchCount(res);
+          }
+        } else if (e.key === 'Escape') {
+          this.dom.findReplaceBar.classList.add('hidden');
         }
-      } else if (e.key === 'Escape') {
-        this.dom.findReplaceBar.classList.add('hidden');
-      }
-    });
+      });
+    }
 
-    this.dom.btnFindNext.addEventListener('click', () => {
-      const res = this.editor.findNext();
-      this.updateMatchCount(res);
-    });
+    if (this.dom.btnFindNext) {
+      this.dom.btnFindNext.addEventListener('click', () => {
+        const res = this.editor.findNext();
+        this.updateMatchCount(res);
+      });
+    }
 
-    this.dom.btnFindPrev.addEventListener('click', () => {
-      const res = this.editor.findPrev();
-      this.updateMatchCount(res);
-    });
+    if (this.dom.btnFindPrev) {
+      this.dom.btnFindPrev.addEventListener('click', () => {
+        const res = this.editor.findPrev();
+        this.updateMatchCount(res);
+      });
+    }
 
-    this.dom.btnMatchCase.addEventListener('click', () => {
-      this.dom.btnMatchCase.classList.toggle('active');
-      this.executeFind();
-    });
+    if (this.dom.btnMatchCase) {
+      this.dom.btnMatchCase.addEventListener('click', () => {
+        this.dom.btnMatchCase.classList.toggle('active');
+        this.executeFind();
+      });
+    }
 
-    this.dom.btnRegex.addEventListener('click', () => {
-      this.dom.btnRegex.classList.toggle('active');
-      this.executeFind();
-    });
+    if (this.dom.btnRegex) {
+      this.dom.btnRegex.addEventListener('click', () => {
+        this.dom.btnRegex.classList.toggle('active');
+        this.executeFind();
+      });
+    }
 
-    this.dom.btnReplace.addEventListener('click', () => {
-      this.editor.replaceOne(this.dom.replaceInput.value);
-      this.executeFind();
-    });
+    if (this.dom.btnReplace) {
+      this.dom.btnReplace.addEventListener('click', () => {
+        this.editor.replaceOne(this.dom.replaceInput.value);
+        this.executeFind();
+      });
+    }
 
-    this.dom.btnReplaceAll.addEventListener('click', () => {
-      this.editor.replaceAll(
-        this.dom.findInput.value,
-        this.dom.replaceInput.value,
-        {
-          matchCase: this.dom.btnMatchCase.classList.contains('active'),
-          isRegex: this.dom.btnRegex.classList.contains('active')
-        }
-      );
-      this.executeFind();
-    });
+    if (this.dom.btnReplaceAll) {
+      this.dom.btnReplaceAll.addEventListener('click', () => {
+        this.editor.replaceAll(
+          this.dom.findInput.value,
+          this.dom.replaceInput.value,
+          {
+            matchCase: this.dom.btnMatchCase.classList.contains('active'),
+            isRegex: this.dom.btnRegex.classList.contains('active')
+          }
+        );
+        this.executeFind();
+      });
+    }
 
     // Help Modal
     if (this.dom.btnHelpModal) this.dom.btnHelpModal.addEventListener('click', () => this.dom.modalHelp.showModal());
