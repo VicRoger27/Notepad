@@ -101,6 +101,9 @@ class CrossNotepadApp {
       rtfFontSize: document.getElementById('rtf-size-select'),
       vieToolbar: document.getElementById('vie-toolbar'),
       vieHeadingSelect: document.getElementById('vie-heading-select'),
+      vieTaskSelect: document.getElementById('vie-task-select'),
+      vieBlockSelect: document.getElementById('vie-block-select'),
+      vieInsertSelect: document.getElementById('vie-insert-select'),
       btnToggleFormatting: document.getElementById('btn-toggle-formatting'),
       
       // Find & Replace
@@ -1728,6 +1731,36 @@ class CrossNotepadApp {
         this.dom.vieHeadingSelect.addEventListener('change', (e) => {
           if (e.target.value) {
             this.editor.formatVIE('heading', { prefix: e.target.value });
+            this.updateMarkdownPreview();
+            e.target.value = '';
+          }
+        });
+      }
+
+      if (this.dom.vieTaskSelect) {
+        this.dom.vieTaskSelect.addEventListener('change', (e) => {
+          if (e.target.value) {
+            this.editor.formatVIE('task', { prefix: e.target.value });
+            this.updateMarkdownPreview();
+            e.target.value = '';
+          }
+        });
+      }
+
+      if (this.dom.vieBlockSelect) {
+        this.dom.vieBlockSelect.addEventListener('change', (e) => {
+          if (e.target.value) {
+            this.editor.formatVIE(e.target.value);
+            this.updateMarkdownPreview();
+            e.target.value = '';
+          }
+        });
+      }
+
+      if (this.dom.vieInsertSelect) {
+        this.dom.vieInsertSelect.addEventListener('change', (e) => {
+          if (e.target.value) {
+            this.editor.formatVIE(e.target.value);
             this.updateMarkdownPreview();
             e.target.value = '';
           }

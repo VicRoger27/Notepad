@@ -598,11 +598,15 @@ class EditorController {
     const selected = val.substring(start, end);
 
     switch (action) {
+      // Inline text styles
       case 'bold':
         this.wrapOrInsert('**', '**', selected || 'bold text');
         break;
       case 'italic':
         this.wrapOrInsert('*', '*', selected || 'italic text');
+        break;
+      case 'bold-italic':
+        this.wrapOrInsert('***', '***', selected || 'bold italic text');
         break;
       case 'underline':
         this.wrapOrInsert('_', '_', selected || 'underlined text');
@@ -614,38 +618,163 @@ class EditorController {
       case 'highlight':
         this.wrapOrInsert('==', '==', selected || 'highlighted text');
         break;
+      case 'sub':
+        this.wrapOrInsert(';;', ';;', selected || '2');
+        break;
+      case 'sup':
+        this.wrapOrInsert('::', '::', selected || '2');
+        break;
+      case 'code':
+        this.wrapOrInsert('`', '`', selected || 'code');
+        break;
       case 'kbd':
         this.wrapOrInsert('[[', ']]', selected || 'Ctrl');
         break;
-      case 'heading':
+      case 'quote':
+        this.wrapOrInsert('"\'', '\'"', selected || 'quoted text');
+        break;
+      case 'spoiler':
+        this.wrapOrInsert('#class=spoiler# ', ' #', selected || 'secret text');
+        break;
+      case 'math':
+        this.wrapOrInsert('$', '$', selected || 'E = mc^2');
+        break;
+
+      // Lists
+      case 'list-ul':
+        this.prefixCurrentLine('= ');
+        break;
+      case 'list-ol':
+        this.prefixCurrentLine('1. ');
+        break;
+      case 'mll':
+        this.insertTextAtCursor(`\n#MLL#\n&Section 1&\n+ Subsection item A\n+ Subsection item B\n&Section 2&\n+ Subsection item C\n#\n`);
+        break;
+      case 'dl':
+        this.insertTextAtCursor(`\n#dl#\n? Term 1 : Definition 1\n? Term 2 : Definition 2\n#\n`);
+        break;
+
+      // Tasks & Headings
+      case 'task':
         if (payload.prefix) {
-          this.insertTextAtCursor(`\n${payload.prefix}${selected || 'Header Title'}\n`);
+          this.prefixCurrentLine(payload.prefix);
+        } else {
+          this.prefixCurrentLine('[ ] ');
         }
         break;
+      case 'heading':
+        if (payload.prefix) {
+          this.insertTextAtCursor(`\n${payload.prefix}${selected || 'Heading Title'}\n`);
+        }
+        break;
+
+      // Callouts
       case 'callout-note':
-        this.insertTextAtCursor(`\n#callout !type=note !title="Note"\n${selected || 'Note description and important context.'}\n#\n`);
+        this.insertTextAtCursor(`\n#call=note !title="Note"\n${selected || 'Note description and important context.'}\n#\n`);
         break;
       case 'callout-tip':
-        this.insertTextAtCursor(`\n#callout !type=tip !title="Helpful Tip"\n${selected || 'Useful tip for best results.'}\n#\n`);
+        this.insertTextAtCursor(`\n#call=tip !title="Helpful Tip"\n${selected || 'Useful tip for best results.'}\n#\n`);
         break;
       case 'callout-warning':
-        this.insertTextAtCursor(`\n#callout !type=warning !title="Warning"\n${selected || 'Cautionary advice or prerequisite.'}\n#\n`);
+        this.insertTextAtCursor(`\n#call=warning !title="Warning"\n${selected || 'Cautionary advice or prerequisite.'}\n#\n`);
         break;
+      case 'callout-danger':
+        this.insertTextAtCursor(`\n#call=danger !title="Danger"\n${selected || 'Critical warning or destructive action.'}\n#\n`);
+        break;
+      case 'callout-success':
+        this.insertTextAtCursor(`\n#call=success !title="Success"\n${selected || 'Action completed successfully.'}\n#\n`);
+        break;
+      case 'callout-info':
+        this.insertTextAtCursor(`\n#call=info !title="Information"\n${selected || 'Helpful supplementary information.'}\n#\n`);
+        break;
+
+      // Containers & Blocks
       case 'card':
-        this.insertTextAtCursor(`\n#card !title="Card Title"\n${selected || 'Card body content and details.'}\n#\n`);
+        this.insertTextAtCursor(`\n#card !title="Card Title" !color=#38bdf8\n${selected || 'Card body content, metrics, and details.'}\n#\n`);
         break;
       case 'details':
-        this.insertTextAtCursor(`\n#details !summary="Click to expand"\n${selected || 'Hidden detailed content inside accordion.'}\n#\n`);
-        break;
-      case 'input':
-        this.insertTextAtCursor(`\n#input !type=text !name=custom_field !placeholder="Enter value..." #\n`);
+        this.insertTextAtCursor(`\n#details !summary="Click to expand details"\n${selected || 'Hidden detailed content inside accordion dropdown.'}\n#\n`);
         break;
       case 'table':
-        this.insertTextAtCursor(`\n#table !caption="Data Table"\n| Column 1 | Column 2 | Column 3 |\n|---|---|---|\n| Cell 1 | Cell 2 | Cell 3 |\n| Cell 4 | Cell 5 | Cell 6 |\n#\n`);
+        this.insertTextAtCursor(`\n#table-header#\n| Item | Description | Status |\n|---|---|---|\n| Task Alpha | System initialization | Ready |\n| Task Beta | User verification | In-Progress |\n#\n`);
         break;
+      case 'code-header':
+        this.insertTextAtCursor(`\n#code-header !file="app.js"#\nfunction main() {\n  console.log("Hello from Vie!");\n}\n#\n`);
+        break;
+      case 'code-lines':
+        this.insertTextAtCursor(`\n#code !line-numbers=1-5#\nconst x = 10;\nconst y = 20;\nconst sum = x + y;\nconsole.log(sum);\n#\n`);
+        break;
+      case 'quote-layer':
+        this.insertTextAtCursor(`\n|\\ Layer 1 parent quotation\n||\\ Layer 2 nested response\n|||\\ Layer 3 deeply nested comment\n`);
+        break;
+      case 'align-center':
+        this.insertTextAtCursor(`\n#align=center#\n${selected || 'Centered text or announcement'}\n#\n`);
+        break;
+      case 'toc':
+        this.insertTextAtCursor('\n#TOC#\n');
+        break;
+      case 'footnote':
+        this.insertTextAtCursor(`[^1]\n\n[^1]: ${selected || 'Footnote explanation and reference source.'}\n`);
+        break;
+      case 'hr-full':
+        this.insertTextAtCursor('\n-\n');
+        break;
+      case 'hr-50':
+        this.insertTextAtCursor('\n--\n');
+        break;
+      case 'hr-standard':
       case 'divider':
         this.insertTextAtCursor('\n---\n');
         break;
+
+      // Forms & Media
+      case 'image':
+        this.insertTextAtCursor(`\n#img !src="https://images.unsplash.com/photo-1579783902614-a3fb3927b675?w=800" !alt="Artwork" !align=center !title="Gallery preview" #\n`);
+        break;
+      case 'audio':
+        this.insertTextAtCursor(`\n#audio !src="https://www.w3schools.com/html/horse.mp3" #\n`);
+        break;
+      case 'video':
+        this.insertTextAtCursor(`\n#video !src="https://www.youtube.com/watch?v=dQw4w9WgXcQ" !width=100% #\n`);
+        break;
+      case 'embed':
+        this.insertTextAtCursor(`\n#embed !src="https://example.com" !width=100% !height=350px #\n`);
+        break;
+      case 'input':
+        this.insertTextAtCursor(`\n#input !type=text !name=username !placeholder="Enter your name..." #\n`);
+        break;
+      case 'textarea':
+        this.insertTextAtCursor(`\n#textarea !rows=4 !placeholder="Type your message here..." #\n`);
+        break;
+      case 'button':
+        this.insertTextAtCursor(`\n#button !type=button# ${selected || 'Click Action'} #\n`);
+        break;
+      case 'select':
+        this.insertTextAtCursor(`\n#select !name=priority !options="Low,Normal,High,Critical" #\n`);
+        break;
+      case 'radio':
+        this.insertTextAtCursor(`\n#input !type=radio !name=decision !button1text="Approve" !button2text="Reject" !selected_button_color=#10b981 #\n`);
+        break;
+      case 'progress':
+        this.insertTextAtCursor(`\n#progress !value=75% #\n`);
+        break;
+      case 'meter':
+        this.insertTextAtCursor(`\n#meter !value=0.8 !min=0 !max=1 #\n`);
+        break;
+      case 'color':
+        this.wrapOrInsert('#col=#38bdf8# ', ' #', selected || 'colored text');
+        break;
+      case 'fontsize':
+        this.wrapOrInsert('#fontsize=20# ', ' #', selected || 'larger text');
+        break;
+      case 'badge':
+        this.wrapOrInsert('#class=badge# ', ' #', selected || 'NEW');
+        break;
+      case 'timestamp':
+        const nowIso = new Date().toISOString().slice(0, 10);
+        this.insertTextAtCursor(`#time !datetime="${nowIso}" !display="${nowIso}"#`);
+        break;
+
       default:
         break;
     }
