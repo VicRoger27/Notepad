@@ -31,7 +31,7 @@ def main():
 
         # 1. Prioritize branded CrossNotepad.exe binary (100% self-contained individual app)
         if os.path.isfile(branded_electron):
-            subprocess.Popen([branded_electron] + args, cwd=os.path.dirname(branded_electron), creationflags=0x08000000 if sys.platform == 'win32' else 0)
+            subprocess.Popen([branded_electron, app_dir] + args, cwd=app_dir, creationflags=0x08000000 if sys.platform == 'win32' else 0)
             return
 
         # 2. Try unpacked electron build
