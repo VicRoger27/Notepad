@@ -23,8 +23,8 @@
         <button class="activity-btn" id="activity-btn-outline" title="Document Outline (Headings # / TOC)" aria-label="Document Outline">
           <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="1.75" fill="none"><line x1="21" y1="6" x2="3" y2="6"></line><line x1="15" y1="12" x2="3" y2="12"></line><line x1="17" y1="18" x2="3" y2="18"></line></svg>
         </button>
-        <button class="activity-btn" id="activity-btn-unicode" title="Unicode Symbol Browser (Ctrl+U)" aria-label="Unicode Symbols">
-          <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="1.75" fill="none"><line x1="4" y1="9" x2="20" y2="9"></line><line x1="4" y1="15" x2="20" y2="15"></line><line x1="10" y1="3" x2="8" y2="21"></line><line x1="16" y1="3" x2="14" y2="21"></line></svg>
+        <button class="activity-btn" id="activity-btn-unicode" title="Unicode Symbol Studio (Ctrl+U)" aria-label="Unicode Symbols">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4.5c.3 0 .5-.2.5-.5 0-4.1 3.1-7.5 7-7.5s7 3.4 7 7.5c0 .3.2.5.5.5H20"></path><circle cx="12" cy="10" r="3.2"></circle></svg>
         </button>
       </div>
 
@@ -269,11 +269,42 @@
             <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none"><polyline points="17 10 21 14 17 18"></polyline><path d="M3 6h18"></path><path d="M3 14h15a3 3 0 0 1 0 6H3"></path></svg>
           </button>
           <button class="icon-btn-sm" id="btn-toggle-linenums" title="Toggle Line Numbers (Alt+L)" aria-label="Toggle Line Numbers">
-            <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none"><line x1="4" y1="9" x2="20" y2="9"></line><line x1="4" y1="15" x2="20" y2="15"></line><line x1="10" y1="3" x2="8" y2="21"></line><line x1="16" y1="3" x2="14" y2="21"></line></svg>
+            <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="10" y1="6" x2="21" y2="6"></line><line x1="10" y1="12" x2="21" y2="12"></line><line x1="10" y1="18" x2="21" y2="18"></line><path d="M4 6h1v4"></path><path d="M4 10h2"></path><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"></path></svg>
           </button>
           <button class="icon-btn-sm" id="btn-open-unicode" title="Unicode Symbol Studio (Ctrl+U)" aria-label="Unicode">
-            <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none"><line x1="4" y1="9" x2="20" y2="9"></line><line x1="4" y1="15" x2="20" y2="15"></line><line x1="10" y1="3" x2="8" y2="21"></line><line x1="16" y1="3" x2="14" y2="21"></line></svg>
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4.5c.3 0 .5-.2.5-.5 0-4.1 3.1-7.5 7-7.5s7 3.4 7 7.5c0 .3.2.5.5.5H20"></path><circle cx="12" cy="10" r="3"></circle></svg>
           </button>
+          <button class="icon-btn-sm" id="btn-insert-datetime" title="Insert Date & Time (F5)" aria-label="Insert Date & Time">
+            <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          </button>
+
+          <!-- Text Tools Dropdown Menu -->
+          <div class="dropdown-wrapper">
+            <button class="tool-btn-sm dropdown-trigger" id="btn-tools-menu" title="Text Utilities & Case Converter">
+              <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
+              <span>Tools ▾</span>
+            </button>
+            <div class="dropdown-popover hidden" id="tools-dropdown">
+              <div class="popover-section-label">Case Transformation</div>
+              <button class="popover-item" data-tool-action="case-upper">UPPERCASE</button>
+              <button class="popover-item" data-tool-action="case-lower">lowercase</button>
+              <button class="popover-item" data-tool-action="case-title">Title Case</button>
+              <button class="popover-item" data-tool-action="case-sentence">Sentence case</button>
+              <div class="popover-divider"></div>
+              <div class="popover-section-label">Line Operations</div>
+              <button class="popover-item" data-tool-action="duplicate-line">Duplicate Line <kbd class="popover-kbd">Alt+Shift+↓</kbd></button>
+              <button class="popover-item" data-tool-action="move-up">Move Line Up <kbd class="popover-kbd">Alt+↑</kbd></button>
+              <button class="popover-item" data-tool-action="move-down">Move Line Down <kbd class="popover-kbd">Alt+↓</kbd></button>
+              <button class="popover-item" data-tool-action="delete-line">Delete Line <kbd class="popover-kbd">Ctrl+Shift+K</kbd></button>
+              <button class="popover-item" data-tool-action="sort-lines">Sort Lines A → Z</button>
+              <button class="popover-item" data-tool-action="sort-lines-desc">Sort Lines Z → A</button>
+              <button class="popover-item" data-tool-action="clean-blank-lines">Remove Excess Blank Lines</button>
+              <div class="popover-divider"></div>
+              <div class="popover-section-label">Quick Actions</div>
+              <button class="popover-item" data-tool-action="copy-all">Copy All Text <kbd class="popover-kbd">Ctrl+A, Ctrl+C</kbd></button>
+              <button class="popover-item" data-tool-action="clear-all">Clear All Content</button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -555,7 +586,7 @@
 
                   <button class="welcome-action-btn" id="welcome-btn-unicode-card">
                     <div class="action-icon-box">
-                      <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><line x1="4" y1="9" x2="20" y2="9"></line><line x1="4" y1="15" x2="20" y2="15"></line><line x1="10" y1="3" x2="8" y2="21"></line><line x1="16" y1="3" x2="14" y2="21"></line></svg>
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4.5c.3 0 .5-.2.5-.5 0-4.1 3.1-7.5 7-7.5s7 3.4 7 7.5c0 .3.2.5.5.5H20"></path><circle cx="12" cy="10" r="3"></circle></svg>
                     </div>
                     <div class="action-text">
                       <span class="action-title">Unicode Symbol Studio</span>
@@ -652,6 +683,12 @@
     </div>
 
     <div class="statusbar-right">
+      <span class="status-item status-btn" id="status-zoom" title="Zoom Level (Ctrl+Scroll or Click to Reset)">100%</span>
+      <span class="status-separator">|</span>
+      <span class="status-item status-btn" id="status-indent" title="Indentation Mode (Click to Toggle)">Spaces: 2</span>
+      <span class="status-separator">|</span>
+      <span class="status-item status-btn" id="status-eol" title="Line Sequence (Click to Toggle CRLF/LF)">CRLF</span>
+      <span class="status-separator">|</span>
       <span class="status-item" id="caret-hue-display" title="Rainbow Caret Dynamic Hue" style="display: none;">
         <span class="caret-indicator-dot"></span>
         <span>🌈 Caret: 0°</span>
@@ -666,7 +703,7 @@
     <div class="modal-card unicode-modal-card">
       <div class="modal-header">
         <div class="unicode-modal-title">
-          <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><line x1="4" y1="9" x2="20" y2="9"></line><line x1="4" y1="15" x2="20" y2="15"></line><line x1="10" y1="3" x2="8" y2="21"></line><line x1="16" y1="3" x2="14" y2="21"></line></svg>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4.5c.3 0 .5-.2.5-.5 0-4.1 3.1-7.5 7-7.5s7 3.4 7 7.5c0 .3.2.5.5.5H20"></path><circle cx="12" cy="10" r="3"></circle></svg>
           <h2>Unicode Symbol Studio</h2>
         </div>
         

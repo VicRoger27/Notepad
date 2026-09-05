@@ -120,9 +120,15 @@ class CrossNotepadApp {
       btnReplace: document.getElementById('btn-replace'),
       btnReplaceAll: document.getElementById('btn-replace-all'),
       
-      // Header Toggles
+      // Header Toggles & Tools
       btnToggleWrap: document.getElementById('btn-toggle-wrap'),
       btnToggleLinenums: document.getElementById('btn-toggle-linenums'),
+      btnInsertDateTime: document.getElementById('btn-insert-datetime'),
+      btnToolsMenu: document.getElementById('btn-tools-menu'),
+      toolsDropdown: document.getElementById('tools-dropdown'),
+      statusZoom: document.getElementById('status-zoom'),
+      statusIndent: document.getElementById('status-indent'),
+      statusEol: document.getElementById('status-eol'),
       btnHelpModal: document.getElementById('btn-help-modal'),
       modalHelp: document.getElementById('modal-help'),
       btnCloseHelp: document.getElementById('btn-close-help'),
@@ -1782,6 +1788,77 @@ class CrossNotepadApp {
       });
     }
 
+    // Insert Date & Time button
+    if (this.dom.btnInsertDateTime) {
+      this.dom.btnInsertDateTime.addEventListener('click', () => {
+        this.editor.insertDateTime();
+      });
+    }
+
+    // Tools Menu Dropdown
+    if (this.dom.btnToolsMenu && this.dom.toolsDropdown) {
+      this.dom.btnToolsMenu.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.dom.toolsDropdown.classList.toggle('hidden');
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!this.dom.toolsDropdown.contains(e.target) && e.target !== this.dom.btnToolsMenu) {
+          this.dom.toolsDropdown.classList.add('hidden');
+        }
+      });
+
+      this.dom.toolsDropdown.querySelectorAll('[data-tool-action]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const action = btn.getAttribute('data-tool-action');
+          this.dom.toolsDropdown.classList.add('hidden');
+          switch (action) {
+            case 'case-upper': this.editor.transformCase('upper'); break;
+            case 'case-lower': this.editor.transformCase('lower'); break;
+            case 'case-title': this.editor.transformCase('title'); break;
+            case 'case-sentence': this.editor.transformCase('sentence'); break;
+            case 'duplicate-line': this.editor.duplicateLine(); break;
+            case 'move-up': this.editor.moveLine('up'); break;
+            case 'move-down': this.editor.moveLine('down'); break;
+            case 'delete-line': this.editor.deleteCurrentLine(); break;
+            case 'sort-lines': this.editor.sortLines(false); break;
+            case 'sort-lines-desc': this.editor.sortLines(true); break;
+            case 'clean-blank-lines': this.editor.removeEmptyLines(); break;
+            case 'copy-all': this.editor.copyAllText(); break;
+            case 'clear-all': this.editor.clearAll(); break;
+          }
+        });
+      });
+    }
+
+    // Status bar clickable items
+    if (this.dom.statusZoom) {
+      this.dom.statusZoom.addEventListener('click', () => {
+        this.editor.resetZoom();
+        this.dom.statusZoom.textContent = '100%';
+      });
+    }
+
+    if (this.dom.statusIndent) {
+      this.dom.statusIndent.addEventListener('click', () => {
+        const cur = this.dom.statusIndent.textContent;
+        if (cur === 'Spaces: 2') {
+          this.dom.statusIndent.textContent = 'Spaces: 4';
+        } else if (cur === 'Spaces: 4') {
+          this.dom.statusIndent.textContent = 'Tabs';
+        } else {
+          this.dom.statusIndent.textContent = 'Spaces: 2';
+        }
+      });
+    }
+
+    if (this.dom.statusEol) {
+      this.dom.statusEol.addEventListener('click', () => {
+        const cur = this.dom.statusEol.textContent;
+        this.dom.statusEol.textContent = (cur === 'CRLF') ? 'LF' : 'CRLF';
+      });
+    }
+
     // Find & Replace
     if (this.dom.btnFindToggle) this.dom.btnFindToggle.addEventListener('click', () => this.toggleFindBar());
     if (this.dom.btnCloseFind) this.dom.btnCloseFind.addEventListener('click', () => this.dom.findReplaceBar.classList.add('hidden'));
@@ -1926,6 +2003,12 @@ class CrossNotepadApp {
       const isCtrl = e.ctrlKey || e.metaKey;
       const key = (e.key || '').toLowerCase();
       const code = e.code || '';
+
+      if (e.key === 'F5') {
+        e.preventDefault();
+        this.editor.insertDateTime();
+        return;
+      }
 
       if (isCtrl && e.shiftKey && (code === 'KeyE' || key === 'e')) {
         e.preventDefault();

@@ -234,6 +234,34 @@ class EditorController {
       }
     }
 
+    // Duplicate line: Alt+Shift+Down
+    if (e.altKey && e.shiftKey && (e.key === 'ArrowDown' || e.code === 'ArrowDown')) {
+      e.preventDefault();
+      this.duplicateLine();
+      return;
+    }
+
+    // Move line up: Alt+Up
+    if (e.altKey && !e.shiftKey && (e.key === 'ArrowUp' || e.code === 'ArrowUp')) {
+      e.preventDefault();
+      this.moveLine('up');
+      return;
+    }
+
+    // Move line down: Alt+Down
+    if (e.altKey && !e.shiftKey && (e.key === 'ArrowDown' || e.code === 'ArrowDown')) {
+      e.preventDefault();
+      this.moveLine('down');
+      return;
+    }
+
+    // Delete line: Ctrl+Shift+K
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'k' || e.key === 'K')) {
+      e.preventDefault();
+      this.deleteCurrentLine();
+      return;
+    }
+
     // Enter key -> Smart list continuation & auto scroll
     if (e.key === 'Enter') {
       setTimeout(() => this.scrollToCursor(true), 10);
@@ -394,6 +422,192 @@ class EditorController {
       this.updateStats();
       textarea.dispatchEvent(new Event('input'));
     }
+  }
+
+  transformCase(type) {
+    const textarea = this.textarea;
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const val = textarea.value;
+
+    let targetStart = start;
+    let targetEnd = end;
+    let textToTransform = '';
+
+    if (start === end) {
+      const lineStart = val.lastIndexOf('\n', start - 1) + 1;
+      let lineEnd = val.indexOf('\n', end);
+      if (lineEnd === -1) lineEnd = val.length;
+      targetStart = lineStart;
+      targetEnd = lineEnd;
+      textToTransform = val.substring(targetStart, targetEnd);
+    } else {
+      textToTransform = val.substring(start, end);
+    }
+
+    if (!textToTransform) return;
+
+    let transformed = textToTransform;
+    if (type === 'upper') {
+      transformed = textToTransform.toUpperCase();
+    } else if (type === 'lower') {
+      transformed = textToTransform.toLowerCase();
+    } else if (type === 'title') {
+      transformed = textToTransform.replace(/\b\w+/g, txt => txt.charAt(0).toUpperCase() + txt.slice(1).toLowerCase());
+    } else if (type === 'sentence') {
+      transformed = textToTransform.toLowerCase().replace(/(^\s*\w|[.!?]\s*\w)/g, c => c.toUpperCase());
+    }
+
+    textarea.value = val.substring(0, targetStart) + transformed + val.substring(targetEnd);
+    textarea.selectionStart = targetStart;
+    textarea.selectionEnd = targetStart + transformed.length;
+    this.updateLineNumbers();
+    this.updateStats();
+    textarea.dispatchEvent(new Event('input'));
+  }
+
+  duplicateLine() {
+    const textarea = this.textarea;
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const val = textarea.value;
+
+    const lineStart = val.lastIndexOf('\n', start - 1) + 1;
+    let lineEnd = val.indexOf('\n', end);
+    if (lineEnd === -1) lineEnd = val.length;
+
+    const lineText = val.substring(lineStart, lineEnd);
+    const insertion = '\n' + lineText;
+
+    textarea.value = val.substring(0, lineEnd) + insertion + val.substring(lineEnd);
+    const newPos = start + lineText.length + 1;
+    textarea.selectionStart = textarea.selectionEnd = newPos;
+    this.updateLineNumbers();
+    this.updateStats();
+    textarea.dispatchEvent(new Event('input'));
+  }
+
+  moveLine(direction) {
+    const textarea = this.textarea;
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const val = textarea.value;
+
+    const lines = val.split('\n');
+    let charCount = 0;
+    let currentLineIdx = 0;
+    for (let i = 0; i < lines.length; i++) {
+      const lineLen = lines[i].length;
+      if (start >= charCount && start <= charCount + lineLen) {
+        currentLineIdx = i;
+        break;
+      }
+      charCount += lineLen + 1;
+    }
+
+    if (direction === 'up' && currentLineIdx > 0) {
+      const temp = lines[currentLineIdx];
+      lines[currentLineIdx] = lines[currentLineIdx - 1];
+      lines[currentLineIdx - 1] = temp;
+      textarea.value = lines.join('\n');
+      const offset = start - charCount;
+      const prevLineLen = lines[currentLineIdx].length;
+      const newStart = charCount - prevLineLen - 1 + offset;
+      textarea.selectionStart = textarea.selectionEnd = Math.max(0, newStart);
+      this.updateLineNumbers();
+      this.updateStats();
+      textarea.dispatchEvent(new Event('input'));
+    } else if (direction === 'down' && currentLineIdx < lines.length - 1) {
+      const temp = lines[currentLineIdx];
+      lines[currentLineIdx] = lines[currentLineIdx + 1];
+      lines[currentLineIdx + 1] = temp;
+      textarea.value = lines.join('\n');
+      const offset = start - charCount;
+      const nextLineLen = lines[currentLineIdx].length;
+      const newStart = charCount + nextLineLen + 1 + offset;
+      textarea.selectionStart = textarea.selectionEnd = Math.min(textarea.value.length, newStart);
+      this.updateLineNumbers();
+      this.updateStats();
+      textarea.dispatchEvent(new Event('input'));
+    }
+  }
+
+  deleteCurrentLine() {
+    const textarea = this.textarea;
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const val = textarea.value;
+
+    const lineStart = val.lastIndexOf('\n', start - 1) + 1;
+    let lineEnd = val.indexOf('\n', end);
+    if (lineEnd === -1) {
+      lineEnd = val.length;
+    } else {
+      lineEnd += 1;
+    }
+
+    textarea.value = val.substring(0, lineStart) + val.substring(lineEnd);
+    textarea.selectionStart = textarea.selectionEnd = Math.min(textarea.value.length, lineStart);
+    this.updateLineNumbers();
+    this.updateStats();
+    textarea.dispatchEvent(new Event('input'));
+  }
+
+  sortLines(descending = false) {
+    const textarea = this.textarea;
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const val = textarea.value;
+
+    let lineStart = val.lastIndexOf('\n', start - 1) + 1;
+    let lineEnd = val.indexOf('\n', end);
+    if (lineEnd === -1) lineEnd = val.length;
+
+    if (start === end) {
+      lineStart = 0;
+      lineEnd = val.length;
+    }
+
+    const lines = val.substring(lineStart, lineEnd).split('\n');
+    lines.sort((a, b) => descending ? b.localeCompare(a) : a.localeCompare(b));
+
+    const replacement = lines.join('\n');
+    textarea.value = val.substring(0, lineStart) + replacement + val.substring(lineEnd);
+    textarea.selectionStart = lineStart;
+    textarea.selectionEnd = lineStart + replacement.length;
+    this.updateLineNumbers();
+    this.updateStats();
+    textarea.dispatchEvent(new Event('input'));
+  }
+
+  removeEmptyLines() {
+    const textarea = this.textarea;
+    const val = textarea.value;
+    const cleaned = val.replace(/\n\s*\n\s*\n+/g, '\n\n');
+    if (cleaned !== val) {
+      textarea.value = cleaned;
+      this.updateLineNumbers();
+      this.updateStats();
+      textarea.dispatchEvent(new Event('input'));
+    }
+  }
+
+  copyAllText() {
+    const textarea = this.textarea;
+    navigator.clipboard.writeText(textarea.value);
+  }
+
+  clearAll() {
+    this.textarea.value = '';
+    this.updateLineNumbers();
+    this.updateStats();
+    this.textarea.dispatchEvent(new Event('input'));
+  }
+
+  insertDateTime() {
+    const now = new Date();
+    const dateStr = now.toLocaleDateString() + ' ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    this.insertTextAtCursor(dateStr);
   }
 
   // Formatting actions
