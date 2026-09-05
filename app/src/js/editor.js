@@ -655,6 +655,9 @@ class EditorController {
       case 'h1':
       case 'h2':
       case 'h3':
+      case 'h4':
+      case 'h5':
+      case 'h6':
       case 'ul':
       case 'ol':
       case 'task':
@@ -722,6 +725,9 @@ class EditorController {
       else if (type === 'h1') targetPrefix = '# ';
       else if (type === 'h2') targetPrefix = '## ';
       else if (type === 'h3') targetPrefix = '### ';
+      else if (type === 'h4') targetPrefix = '#### ';
+      else if (type === 'h5') targetPrefix = '##### ';
+      else if (type === 'h6') targetPrefix = '###### ';
 
       let newLine = '';
       // Toggle off if already matching exact prefix
@@ -889,6 +895,21 @@ class EditorController {
         } else {
           this.prefixCurrentLine('[ ] ');
         }
+        break;
+      case 'heading-title':
+        this.insertTextAtCursor(`\n(*) ${selected || 'Document Title'}\n`);
+        break;
+      case 'heading-1':
+        this.insertTextAtCursor(`\n* ${selected || 'Header 1'}\n`);
+        break;
+      case 'heading-2':
+        this.insertTextAtCursor(`\n** ${selected || 'Subheader 2'}\n`);
+        break;
+      case 'heading-3':
+        this.insertTextAtCursor(`\n*** ${selected || 'Section 3'}\n`);
+        break;
+      case 'heading-4':
+        this.insertTextAtCursor(`\n**** ${selected || 'Subsection 4'}\n`);
         break;
       case 'heading':
         if (payload.prefix) {

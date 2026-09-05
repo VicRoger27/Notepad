@@ -311,13 +311,11 @@
       <!-- Formatting Toolbars (Markdown / RTF / Vie) -->
       <nav class="formatting-toolbar" id="fmt-toolbar">
         <div class="fmt-group">
-          <select class="fmt-select" id="fmt-heading-select" title="Insert Heading (#)">
-            <option value=""># Headings...</option>
-            <option value="# "># H1 Title</option>
-            <option value="## ">## H2 Subtitle</option>
-            <option value="### ">### H3 Section</option>
-            <option value="#### ">#### H4 Subsection</option>
-          </select>
+          <!-- Direct Markdown Heading Buttons -->
+          <button class="fmt-btn font-heading-btn" data-action="h1" title="Heading 1: Title (# )"><b>H1</b></button>
+          <button class="fmt-btn font-heading-btn" data-action="h2" title="Heading 2: Subheader (## )"><b>H2</b></button>
+          <button class="fmt-btn font-heading-btn" data-action="h3" title="Heading 3: Section (### )"><b>H3</b></button>
+          <button class="fmt-btn font-heading-btn" data-action="h4" title="Heading 4: Subsection (#### )"><b>H4</b></button>
           <div class="fmt-separator"></div>
           <button class="fmt-btn" data-action="bold" title="Bold (Ctrl+B)"><svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none"><path d="M6 4h8a4 4 0 0 1 4 4 4 4 0 0 1-4 4H6z"></path><path d="M6 12h9a4 4 0 0 1 4 4 4 4 0 0 1-4 4H6z"></path></svg></button>
           <button class="fmt-btn" data-action="italic" title="Italic (Ctrl+I)"><svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none"><line x1="19" y1="4" x2="10" y2="4"></line><line x1="14" y1="20" x2="5" y2="20"></line><line x1="15" y1="4" x2="9" y2="20"></line></svg></button>
@@ -376,17 +374,12 @@
       <!-- Dedicated Full Vie Markup Formatting Toolbar -->
       <nav class="formatting-toolbar vie-toolbar" id="vie-toolbar" style="display: none;">
         <div class="fmt-group">
-          <!-- Headings Dropdown -->
-          <select class="fmt-select" id="vie-heading-select" title="Insert Vie Heading (*)">
-            <option value="">* Headings...</option>
-            <option value="(*) ">(*) Document Title</option>
-            <option value="* ">* H1 Header</option>
-            <option value="** ">** H2 Subheader</option>
-            <option value="*** ">*** H3 Section</option>
-            <option value="**** ">**** H4 Subsection</option>
-            <option value="***** ">***** H5 Level</option>
-            <option value="****** ">****** H6 Level</option>
-          </select>
+          <!-- Direct Vie Heading Buttons -->
+          <button class="fmt-btn font-heading-btn" data-vie-action="heading-title" title="Document Title ((*) )"><b>(*)</b></button>
+          <button class="fmt-btn font-heading-btn" data-vie-action="heading-1" title="Heading 1: Header (* )"><b>H1</b></button>
+          <button class="fmt-btn font-heading-btn" data-vie-action="heading-2" title="Heading 2: Subheader (** )"><b>H2</b></button>
+          <button class="fmt-btn font-heading-btn" data-vie-action="heading-3" title="Heading 3: Section (*** )"><b>H3</b></button>
+          <button class="fmt-btn font-heading-btn" data-vie-action="heading-4" title="Heading 4: Subsection (**** )"><b>H4</b></button>
 
           <div class="fmt-separator"></div>
 
