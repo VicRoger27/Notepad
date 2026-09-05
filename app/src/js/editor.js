@@ -142,11 +142,25 @@ class EditorController {
     });
 
     this.textarea.addEventListener('keyup', () => {
-      this.updateCursorPos();
+      this.updateStats();
     });
 
     this.textarea.addEventListener('click', () => {
-      this.updateCursorPos();
+      this.updateStats();
+    });
+
+    this.textarea.addEventListener('select', () => {
+      this.updateStats();
+    });
+
+    this.textarea.addEventListener('pointerup', () => {
+      this.updateStats();
+    });
+
+    document.addEventListener('selectionchange', () => {
+      if (document.activeElement === this.textarea) {
+        this.updateStats();
+      }
     });
 
     this.textarea.addEventListener('scroll', () => {
@@ -1158,12 +1172,19 @@ class EditorController {
   updateCursorPos() {
     if (!this.statusBarEls.cursorPos) return;
     const textarea = this.textarea;
-    const pos = textarea.selectionStart;
+    const pos = textarea.selectionStart || 0;
+    const end = textarea.selectionEnd || 0;
     const textBefore = textarea.value.substring(0, pos);
     const lines = textBefore.split('\n');
     const lineNum = lines.length;
     const colNum = lines[lines.length - 1].length + 1;
-    this.statusBarEls.cursorPos.textContent = `Ln ${lineNum}, Col ${colNum}`;
+
+    if (pos !== end) {
+      const selectedChars = Math.abs(end - pos);
+      this.statusBarEls.cursorPos.textContent = `Ln ${lineNum}, Col ${colNum} (${selectedChars} sel)`;
+    } else {
+      this.statusBarEls.cursorPos.textContent = `Ln ${lineNum}, Col ${colNum}`;
+    }
   }
 
   updateStats() {
@@ -1172,12 +1193,34 @@ class EditorController {
     const words = text.trim() === '' ? 0 : text.trim().split(/\s+/).length;
     const readingTime = Math.ceil(words / 200);
 
-    if (this.statusBarEls.wordCount) {
-      this.statusBarEls.wordCount.textContent = `${words.toLocaleString()} words`;
+    const start = this.textarea.selectionStart || 0;
+    const end = this.textarea.selectionEnd || 0;
+    const hasSelection = (start !== end);
+
+    if (hasSelection) {
+      const selectedText = text.substring(start, end);
+      const selectedChars = selectedText.length;
+      const selectedWords = selectedText.trim() === '' ? 0 : selectedText.trim().split(/\s+/).length;
+
+      if (this.statusBarEls.wordCount) {
+        this.statusBarEls.wordCount.textContent = `${selectedWords.toLocaleString()} of ${words.toLocaleString()} words`;
+        this.statusBarEls.wordCount.title = `${selectedWords} words selected out of ${words} total`;
+      }
+      if (this.statusBarEls.charCount) {
+        this.statusBarEls.charCount.textContent = `${selectedChars.toLocaleString()} of ${charCount.toLocaleString()} chars`;
+        this.statusBarEls.charCount.title = `${selectedChars} characters selected out of ${charCount} total`;
+      }
+    } else {
+      if (this.statusBarEls.wordCount) {
+        this.statusBarEls.wordCount.textContent = `${words.toLocaleString()} words`;
+        this.statusBarEls.wordCount.title = `Total words: ${words}`;
+      }
+      if (this.statusBarEls.charCount) {
+        this.statusBarEls.charCount.textContent = `${charCount.toLocaleString()} chars`;
+        this.statusBarEls.charCount.title = `Total characters: ${charCount}`;
+      }
     }
-    if (this.statusBarEls.charCount) {
-      this.statusBarEls.charCount.textContent = `${charCount.toLocaleString()} chars`;
-    }
+
     if (this.statusBarEls.readingTime) {
       this.statusBarEls.readingTime.textContent = `~${readingTime} min read`;
     }
